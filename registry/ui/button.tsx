@@ -1,7 +1,7 @@
 "use client"
 
 import { Button as BaseButton } from "@base-ui/react/button"
-import { cloneElement, isValidElement, type HTMLAttributes, type MouseEvent } from "react"
+import { cloneElement, forwardRef, isValidElement, type HTMLAttributes, type MouseEvent } from "react"
 import { cn } from "@/lib/utils"
 
 type ButtonProps = BaseButton.Props & {
@@ -25,7 +25,11 @@ const sizes: Record<NonNullable<ButtonProps["size"]>, string> = {
   icon: "size-9 p-0",
 }
 
-export function Button({ className, variant = "default", size = "default", loading = false, disabled, nativeButton, render, children, ...props }: ButtonProps) {
+// Base UI needs the trigger element for positioning and restoring focus, including on React 18.
+export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(
+  { className, variant = "default", size = "default", loading = false, disabled, nativeButton, render, children, ...props },
+  ref
+) {
   const classNames = cn(
     "relative inline-flex items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:border-ring focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
@@ -51,6 +55,7 @@ export function Button({ className, variant = "default", size = "default", loadi
     const isDisabled = disabled || loading
     return cloneElement(render, {
       ...props,
+      ...(ref && { ref }),
       className: cn(classNames, (render.props as { className?: string }).className, isDisabled && "pointer-events-none opacity-50"),
       ...(loading ? { "aria-busy": true } : {}),
       ...(isDisabled ? {
@@ -64,6 +69,7 @@ export function Button({ className, variant = "default", size = "default", loadi
 
   return (
     <BaseButton
+      ref={ref}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={classNames}
@@ -74,4 +80,4 @@ export function Button({ className, variant = "default", size = "default", loadi
       {content}
     </BaseButton>
   )
-}
+})
