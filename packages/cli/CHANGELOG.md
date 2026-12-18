@@ -1,5 +1,11 @@
 # zunoui
 
+## 0.1.0-alpha.7
+
+### Patch Changes
+
+- 94e1d31: Update the npm description, search keywords and setup guide for the Zuno UI CLI.
+
 ## 0.1.0-alpha.6
 
 ### Minor Changes
