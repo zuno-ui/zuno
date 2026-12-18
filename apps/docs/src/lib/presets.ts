@@ -57,7 +57,7 @@ export const presets = [
   },
   {
     id: "zuno", name: "Zuno orange", radius: "0.5rem", brandColor: "#ff4900",
-    light: tokens({ background: "#ffffff", foreground: "#171717", surface: "#ffffff", soft: "#f5f5f5", accent: "#ebebeb", border: "#e5e5e5", input: "#737373", muted: "#525252", primary: "#ff4900", primaryForeground: "#070707", ring: "#c43800" }),
+    light: tokens({ background: "#ffffff", foreground: "#171717", surface: "#ffffff", soft: "#f5f5f5", accent: "#f2f2f2", border: "#e5e5e5", input: "#737373", muted: "#525252", primary: "#ff4900", primaryForeground: "#070707", ring: "#c43800" }),
     dark: tokens({ background: "#000000", foreground: "#ededed", surface: "#000000", soft: "#171717", accent: "#262626", border: "#333333", input: "#8f8f8f", muted: "#a3a3a3", primary: "#ff4900", primaryForeground: "#070707", ring: "#ff4900" }),
   },
   {
@@ -150,7 +150,14 @@ export function buildPreset(config: BuilderConfig): Preset {
   const base = getPreset(config.base === "warm" ? "neutral" : config.base === "zinc" ? "vercel" : preset.id)
   const accentTokens = ["primary", "primary-foreground", "ring", "sidebar-primary", "sidebar-primary-foreground", "sidebar-ring"]
   const merge = (mode: "light" | "dark") => ({ ...base[mode], ...Object.fromEntries(accentTokens.map(key => [key, preset[mode][key]])) })
-  return { ...preset, radius: config.radius === "default" ? preset.radius : config.radius, light: merge("light"), dark: merge("dark") }
+  const light = merge("light")
+  // Keep Zuno orange at 3:1 or higher against the selectable base's light surfaces.
+  if (preset.id === "zuno") {
+    const warm = config.base === "warm"
+    light.accent = light["sidebar-accent"] = warm ? "#f3f3ef" : preset.light.accent
+    if (warm) light.muted = light.secondary = light.sidebar = "#f6f6f3"
+  }
+  return { ...preset, radius: config.radius === "default" ? preset.radius : config.radius, light, dark: merge("dark") }
 }
 
 // Forced preview appearance also needs the state roles from the registered theme.
