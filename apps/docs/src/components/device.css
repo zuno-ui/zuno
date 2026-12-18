@@ -1,0 +1,115 @@
+.device { container-type: inline-size; margin: -1.8cqw 0 0; min-width: 0; user-select: none; }
+.device-stage { position: relative; height: 75cqw; perspective: 265cqw; }
+.device-stage::before {
+  content: ""; position: absolute; inset: -4% -3%; pointer-events: none;
+  background: radial-gradient(ellipse at 48% 51%, color-mix(in srgb, var(--finish) 19%, transparent), transparent 71%);
+}
+.device-drawing {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  color: var(--foreground); pointer-events: none;
+}
+.device-ticks { transform-origin: 360px 270px; transform: rotate(calc(-15deg + var(--turn) * .27)); transition: transform .15s ease-out; }
+.device-board {
+  position: absolute; left: 9.6%; top: -1.9cqw; width: 78%; height: 64cqw;
+  transform: rotateX(calc(41deg + var(--pitch, 0deg))) rotateY(var(--yaw, 0deg)) rotateZ(calc(-19deg + var(--turn) * .27));
+  border-radius: 9cqw;
+  --surface: linear-gradient(115deg,#c8c5c3,#eeedec 27%,#d0ccca 57%,#e3dfdb 90%);
+  box-shadow: inset 0 0 0 .22cqw #fff, inset 0 0 0 .42cqw #0002, inset 0 -1cqw 2cqw #0001;
+  transition: transform .15s ease-out;
+  isolation: isolate;
+}
+/* The plinth extends down and to the left in the tilted local plane. */
+.device-board::before {
+  content: ""; position: absolute; z-index: -2; inset: 1cqw 0 -8cqw -2.6cqw;
+  transform: skewX(-2deg); border-radius: 10cqw;
+  background: linear-gradient(100deg,#b5b0ae,#eeeae8 5%,#aaa49f 9%,#75716f 14%,#c1bdbb 23%,#ddd9d6 34%,#b8b3b1 80%,#dedcd9 95%,#8d8987);
+  box-shadow: inset .25cqw -1cqw 1cqw #0004, -.7cqw 1cqw 1.3cqw #1d140e55, -3cqw 3cqw 5cqw #2019134a, -7cqw 5cqw 10cqw #211e1b36;
+}
+.device-board::after {
+  content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; box-shadow: inherit;
+}
+.device-key, .device-knob, .device-fader {
+  --face: linear-gradient(135deg,#f9f6f5,#e6e1df 76%,#f2efec);
+  --wall: linear-gradient(100deg,#e4dcd6,#f5eae3 7%,#b3a7a1 19%,#928781 25%,#d2c9c4 65%,#b1a9a4);
+  --lift: 6.2cqw;
+  position: absolute; display: block; border-radius: 4.1cqw; padding: 0; width: 17cqw; height: 16cqw;
+  background: var(--wall); color: #121212; border: 0;
+  box-shadow: inset 0 -.45cqw .7cqw #0005, 0 .5cqw .3cqw #1c1512b3, -1cqw 2cqw 2.3cqw #2c1a1190, -1.3cqw 2cqw 4cqw #3a1d1044;
+}
+.device-key::before, .device-fader::before, .device-knob::before {
+  content: ""; position: absolute; inset: calc(-1 * var(--lift) + 1.6cqw) .4cqw 0 0;
+  transform: skewX(-4deg); transform-origin: bottom; border-radius: inherit;
+  background: var(--wall); box-shadow: inset 0 -.4cqw .75cqw #0005;
+}
+.device-key > span, .device-fader > span, .device-knob::after {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit;
+  transform: translate(1.6cqw, calc(-1 * var(--lift))); background: var(--face);
+  box-shadow: inset 0 .28cqw .3cqw #ffffffb0, inset 0 -.3cqw .6cqw #0002, 0 .4cqw .5cqw #0002;
+}
+.device-key { transition: translate .13s ease; }
+.device-key:hover { translate: .12cqw -.5cqw; }
+.device-key:active { translate: -.7cqw 2.25cqw; }
+.device-key svg { width: 6.6cqw; color: #0d0c0c; height: auto; }
+.device-z {
+  top: 7cqw; left: 4.3cqw; width: 33.5cqw; height: 34cqw; border-radius: 6cqw;
+  --face: linear-gradient(130deg,#ffffff10,transparent 65%,#0001),linear-gradient(var(--finish),var(--finish));
+  --wall: linear-gradient(99deg,#0004,#fff1 5%,#0005 13%,#0007 18%,#0002 35%,#0004 92%,#0006),var(--finish);
+  box-shadow: 0 .5cqw .4cqw #381d0bd9, -.4cqw 1.5cqw 2cqw #42211099, 0 2cqw 5cqw color-mix(in srgb,var(--finish) 70%,transparent);
+}
+.device-z svg { width: 11.5cqw; }
+.device-grid, .device-pointer { top: 7cqw; left: 39.7cqw; }
+.device-pointer { top: 25cqw; }
+.device-code {
+  top: 11cqw; left: 57.7cqw; width: 16.5cqw;
+  --face: linear-gradient(135deg,#454340,#201f1e);
+  --wall: linear-gradient(100deg,#131313,#302f2f 14%,#050505 32%,#1c1b1b);
+}
+.device-code svg { color: white; width: 7.3cqw; }
+.device-pointer svg { width: 5.5cqw; }
+.device-knob {
+  touch-action: none; cursor: grab;
+  top: 42.4cqw; left: 6.1cqw; width: 18.5cqw; height: 18.5cqw; border-radius: 50%;
+  --face: repeating-radial-gradient(#fff2 0 .08cqw,#0001 .1cqw .14cqw),conic-gradient(#989594,#e5e0dd,#fff,#a29d99,#d0cbc7,#fff,#b3ada9,#eae4e0,#989594);
+  --wall: repeating-linear-gradient(97deg,#0007 0 .13cqw,#fff8 .18cqw .28cqw,#0005 .35cqw .47cqw),linear-gradient(95deg,#4b4745,#ddd 18%,#403d39 48%,#a19e99 80%,#433f3d);
+}
+.device-knob::before { border-radius: 50% / 38%; }
+.device-knob input { pointer-events: none; }
+.device-knob::after {
+  content: ""; background: linear-gradient(#161616,#161616) center 6% / .7cqw 4.7cqw no-repeat,var(--face);
+  transform: translate(1.6cqw, calc(-1 * var(--lift))) rotate(calc(45deg + 4 * var(--turn)));
+  border: .22cqw solid #efedec;
+}
+.device-knob input, .device-fader input {
+  position: absolute; inset: -6cqw 0 0; width: 100%; height: calc(100% + 6cqw);
+  opacity: 0; cursor: grab; touch-action: none; z-index: 1;
+}
+.device-knob:active, .device input:active { cursor: grabbing; }
+.device :is(.device-key:focus-visible > span,.device-knob:has(:focus-visible)::after,.device-fader:has(:focus-visible) > span) {
+  outline: .45cqw solid #1469ed; outline-offset: .45cqw;
+}
+.device-fader { top: 45.4cqw; left: 27cqw; width: 46cqw; height: 15cqw; --lift: 3.5cqw; }
+.device-fader > span { transform: translate(.8cqw,-3.5cqw); }
+.device-fader > span::before {
+  content: ""; position: absolute; inset: 34% 9%; border-radius: 6cqw;
+  background: linear-gradient(to right,var(--finish) var(--level),#c8c5c3 var(--level));
+  box-shadow: inset 0 .6cqw 1cqw #392d2444, 0 .25cqw .2cqw #fff;
+}
+.device-fader > span::after {
+  content: ""; position: absolute; left: calc(9% + .82 * var(--level)); top: 40%; width: 8cqw; height: 8cqw;
+  transform: translate(-50%,-50%); border-radius: 50%; background: var(--face);
+  box-shadow: inset 0 .35cqw .35cqw white, inset 0 -.35cqw .5cqw #0001, -.2cqw 1cqw .2cqw #b7aea8, -.6cqw 1.7cqw 1.4cqw #0007;
+}
+.device-fader input { inset: 0 7%; width: 86%; height: 100%; }
+.device figcaption { display: flex; align-items: center; padding-left: 4cqw; font: 500 12px/1.5 var(--zuno-font-mono); text-transform: uppercase; letter-spacing: .06em; }
+.device figcaption span { margin-right: auto; }
+.device figcaption button { display: grid; place-items: center; width: max(44px,6.4cqw); height: 44px; border-radius: 50%; }
+.device figcaption button:first-of-type svg { transform: rotate(180deg); }
+.device figcaption button:hover { background: var(--showcase-soft); }
+
+/* Keep the texture on the surfaces, out of the controls' hit areas. */
+.device-board::after, .device-key > span, .device-fader > span {
+  background-image: url("/grain.svg"), var(--surface);
+  background-blend-mode: overlay, normal;
+}
+.device-key, .device-fader { --surface: var(--face); }
+.device figcaption { position: relative; }

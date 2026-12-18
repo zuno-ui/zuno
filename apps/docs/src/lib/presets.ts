@@ -56,6 +56,11 @@ export const presets = [
     dark: tokens({ background: "#000000", foreground: "#ededed", surface: "#0a0a0a", soft: "#171717", accent: "#262626", border: "#333333", input: "#8f8f8f", muted: "#a3a3a3", primary: "#ededed", primaryForeground: "#0a0a0a", ring: "#ededed" }),
   },
   {
+    id: "zuno", name: "Zuno orange", radius: "0.5rem", brandColor: "#ff4900",
+    light: tokens({ background: "#ffffff", foreground: "#171717", surface: "#ffffff", soft: "#f5f5f5", accent: "#ebebeb", border: "#e5e5e5", input: "#737373", muted: "#525252", primary: "#ff4900", primaryForeground: "#070707", ring: "#c43800" }),
+    dark: tokens({ background: "#000000", foreground: "#ededed", surface: "#000000", soft: "#171717", accent: "#262626", border: "#333333", input: "#8f8f8f", muted: "#a3a3a3", primary: "#ff4900", primaryForeground: "#070707", ring: "#ff4900" }),
+  },
+  {
     id: "cloudflare", name: "Cloudflare", radius: "0.375rem", brandColor: "#f38020",
     light: tokens({ background: "#ffffff", foreground: "#262321", surface: "#ffffff", soft: "#faf7f4", accent: "#ffedd5", border: "#e7ded5", input: "#817164", muted: "#6b5748", primary: "#b54708", primaryForeground: "#ffffff", ring: "#b54708" }),
     dark: tokens({ background: "#171411", foreground: "#faf5ef", surface: "#211b16", soft: "#2a211a", accent: "#382517", border: "#4b3829", input: "#ab917c", muted: "#c7ad97", primary: "#f38020", primaryForeground: "#171411", ring: "#f38020" }),
