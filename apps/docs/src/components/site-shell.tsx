@@ -88,6 +88,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
     </header>
     {!isHome && !isCreate && <><aside className="docs-sidebar">{nav}<div className="docs-sidebar-note"><span className="showcase-status-dot" />Small foundation.<br />Plenty to build.<p>{catalog.length} components · {exampleCount} examples<br />Base UI + Tailwind CSS</p></div><span className="docs-sidebar-bottom">MADE TO BE YOURS ↗</span></aside>
     <details className="docs-mobile-nav" onClick={event => { if (event.target instanceof Element && event.target.closest("a")) event.currentTarget.open = false }}><summary>{isDocs ? "Documentation" : "Explore components"}</summary>{nav}</details></>}
-    <main className={isCreate ? "preset-builder-main" : isHome ? "landing-main" : "docs-main"} id="main" tabIndex={-1}>{children}{!isCreate && !isHome && <footer className="showcase-footer"><span>© {new Date().getFullYear()} ZUNO</span><span>Editable code. Design with intent.</span></footer>}</main>
+    <main className={isCreate ? "preset-builder-main" : isHome ? "landing-main" : "docs-main"} id="main" tabIndex={-1}>{children}{!isCreate && !isHome && <footer className="showcase-footer"><span>© {new Date().getFullYear()} Zuno UI</span><span>Editable code. Design with intent.</span></footer>}</main>
   </div>
 }

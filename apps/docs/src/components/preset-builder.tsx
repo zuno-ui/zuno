@@ -116,7 +116,7 @@ export function PresetBuilder() {
     </section>
     <Dialog open={codeOpen} onOpenChange={setCodeOpen}>
       <DialogContent className="preset-code-dialog max-w-2xl">
-        <DialogHeader><DialogTitle>Your preset is ready</DialogTitle><DialogDescription>Replace your previous preset block after the ZUNO theme import in your global CSS. Both light and dark colors are included.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>Your preset is ready</DialogTitle><DialogDescription>Replace your previous preset block after the Zuno UI theme import in your global CSS. Both light and dark colors are included.</DialogDescription></DialogHeader>
         {builderFontPackages[config.font] && <p className="text-sm text-muted-foreground">Install the selected font first: <code className="break-all">npm install {builderFontPackages[config.font]}</code>. Keep the font import before other CSS rules.</p>}
         <pre className="builder-code" tabIndex={0} aria-label="Generated preset CSS"><code>{css}</code></pre>
         <DialogFooter><CopyButton value={css} label="Copy CSS">Copy CSS</CopyButton><Button variant="outline" onClick={() => {

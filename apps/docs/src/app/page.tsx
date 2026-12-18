@@ -10,11 +10,11 @@ import "./landing.css"
 import "./landing-sections.css"
 
 const socialImage = {
-  url: "/og-image.png",
-  type: "image/png",
-  width: 1200,
-  height: 630,
-  alt: "Zuno UI. Build with intent. Make it yours. Editable React components.",
+  url: "/zuno-ui.jpg",
+  type: "image/jpeg",
+  width: 1733,
+  height: 907,
+  alt: "Zuno UI — Your UI. Your code. Open-source React components.",
 }
 
 export const metadata: Metadata = {

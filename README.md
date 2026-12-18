@@ -1,49 +1,100 @@
-# ZUNO
+<a href="https://zunoui.dev"><img src="apps/docs/public/zuno-ui.jpg" width="100%" alt="Zuno UI — Your UI. Your code. A modular controller with an orange Z key, a dial and a slider."></a>
 
-Editable React components built on [Base UI](https://base-ui.com) and Tailwind CSS v4. The `zunoui` CLI copies each component into your project, so the code is yours to change.
+<p align="center">
+  <a href="https://zunoui.dev/docs"><strong>Get started</strong></a> &nbsp; · &nbsp;
+  <a href="https://zunoui.dev/components">Components</a> &nbsp; · &nbsp;
+  <a href="https://zunoui.dev/create">Theme builder</a> &nbsp; · &nbsp;
+  <a href="https://github.com/zuno-ui/zuno/discussions">Discussions</a>
+</p>
+<p align="center">
+  <a href="https://www.npmjs.com/package/zunoui"><img alt="npm version" src="https://img.shields.io/npm/v/zunoui?label=npm&amp;color=ff4900&amp;labelColor=202020"></a>
+  <a href="https://www.npmjs.com/package/zunoui"><img alt="Monthly npm downloads" src="https://img.shields.io/npm/dm/zunoui?color=444444&amp;labelColor=202020"></a>
+  <a href="https://github.com/zuno-ui/zuno/actions/workflows/release.yml"><img alt="Build and release status" src="https://img.shields.io/github/actions/workflow/status/zuno-ui/zuno/release.yml?branch=main&amp;label=build&amp;labelColor=202020"></a>
+  <a href="tsconfig.json"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-202020?logo=typescript&amp;logoColor=white"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-444444?labelColor=202020"></a>
+</p>
 
-[Documentation](https://zunoui.dev/docs) · [Components](https://zunoui.dev/components) · [npm](https://www.npmjs.com/package/zunoui)
+**Zuno UI** is an open-source React component library built with TypeScript, [Base UI](https://base-ui.com) and Tailwind CSS v4. Pick a component and the CLI copies its source into your project. You can change the markup, styling and behavior right where you use it.
 
-> ZUNO is in alpha. The API, the available components and the configuration may change before `1.0.0`.
+[Try the playground →](https://zunoui.dev/#landing-components)
+
+<a href="https://zunoui.dev/#landing-components">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/components-dark.png">
+    <img alt="A button, two switches, a slider and a group of avatars in the component playground" src=".github/assets/components-light.png" width="100%">
+  </picture>
+</a>
 
 ## Quick start
 
-In a React project with Next.js or Vite, TypeScript, Tailwind CSS v4 and an `@/*` alias:
+Start in a Next.js or Vite project with React, TypeScript, Tailwind CSS v4 and **Node.js 22+**. Map `@/*` to `./src/*` or `./*` in `tsconfig.json`.
 
 ```sh
 npx zunoui@latest init
 npx zunoui@latest add button
 ```
 
+Import the local file and use it in your app.
+
 ```tsx
 import { Button } from "@/components/ui/button"
 
-<Button>Create project</Button>
+export function ProjectActions() {
+  return <Button>Create project</Button>
+}
 ```
 
-Browse every component, its examples, API and accessibility notes at [zunoui.dev/components](https://zunoui.dev/components). For command options, safe updates and existing-theme setup, see the [CLI guide](packages/cli/README.md).
+Open `components/ui/button.tsx` under your configured alias to make your first edit. The CLI supports npm, Bun, pnpm and Yarn. [Using an existing theme?](https://zunoui.dev/docs#existing)
 
-## What you get
+## Explore the library
 
-- 78 components: 51 standard UI components and 27 ZUNO components for forms, layout, navigation, data views and feedback, with light, dark and system themes.
-- Source code in your repository instead of a component package. Runtime dependencies are limited to `@base-ui/react`, `clsx` and `tailwind-merge`.
-- A CLI that works with npm, Bun, pnpm and Yarn, keeps your theme and existing configuration, and offers `diff` and guarded `update` commands for copied components.
-- A shadcn-style registry served at `https://zunoui.dev/r/{name}.json`.
+- 78 components: 51 UI primitives and controls, plus 27 components for common flows like [switching workspaces](https://zunoui.dev/components/workspace-switcher) and [confirming actions](https://zunoui.dev/components/confirm-action).
+- Each [component page](https://zunoui.dev/components) includes live examples, source code, API details and accessibility notes. Dependencies vary by component. [Calendar](https://zunoui.dev/components/calendar), for example, uses `react-day-picker`.
+- The [CLI](packages/cli/README.md) reads from a shadcn-style registry at `https://zunoui.dev/r/{name}.json`. Inspect the [Button entry](https://zunoui.dev/r/button.json) to see what gets installed.
 
-## Repository
+## Your style. Your system.
 
-| Path | Purpose |
-|---|---|
-| `registry/` | Component source. This is what the CLI installs. |
-| `packages/cli` | The `zunoui` CLI, published to npm. |
-| `apps/docs` | The website and the public registry (`/r/*.json`). |
-| `packages/showcase` | Private: the example gallery shared by the docs and the fixtures. |
-| `fixtures/` | React + Vite and Next.js apps that install components through the CLI, used for verification. |
+Pick a palette, font and corner radius in the [theme builder](https://zunoui.dev/create). Preview the result on real components in light and dark mode, then copy the CSS into your project.
 
-## Contributing
+<p align="center">
+  <a href="https://zunoui.dev/create">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/theme-dark.png">
+      <img src=".github/assets/theme-light.png" width="640" alt="Zuno orange applied to a notifications panel with switches and a save button">
+    </picture>
+  </a>
+</p>
 
-Bug reports, fixes and component proposals are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) to set up the repository, and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [security policy](SECURITY.md), not a public issue.
+## Review updates
 
-## License
+Commit `zuno.lock.json` alongside your components. Compare your copy with the registry before updating.
 
-[MIT](LICENSE)
+```sh
+npx zunoui@latest diff button
+npx zunoui@latest update button
+```
+
+The CLI checks the recorded file fingerprints and stops if you edited a component locally. [Learn how to merge changes](packages/cli/README.md#troubleshooting).
+
+**Alpha** · APIs, components and configuration may change before 1.0. [Roadmap](ROADMAP.md) · [CLI changelog](packages/cli/CHANGELOG.md)
+
+## Community
+
+[Show what you built](https://github.com/zuno-ui/zuno/discussions/categories/show-and-tell) or [ask a question](https://github.com/zuno-ui/zuno/discussions/categories/q-a). When sharing a project, include a screenshot or demo and tell us which component you changed and why.
+
+For a first contribution, pick a [good first issue](https://github.com/zuno-ui/zuno/labels/good%20first%20issue) and follow the [setup guide](CONTRIBUTING.md). You can also [report a bug or propose a component](https://github.com/zuno-ui/zuno/issues/new/choose).
+
+<details>
+<summary>Repository map</summary>
+
+| Directory | Contents |
+| --- | --- |
+| [registry](registry) | Component source installed by the CLI |
+| [packages/cli](packages/cli) | The `zunoui` installer |
+| [apps/docs](apps/docs) | Website, docs and public registry |
+| [packages/showcase](packages/showcase) | Examples shared by the gallery and test apps |
+| [fixtures](fixtures) | Vite and Next.js projects for installation tests |
+
+</details>
+
+[MIT license](LICENSE) · [Code of conduct](CODE_OF_CONDUCT.md) · [Report a vulnerability privately](SECURITY.md)

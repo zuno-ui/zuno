@@ -1,7 +1,7 @@
 {
   "name": "zunoui",
   "version": "0.1.0-alpha.6",
-  "description": "Install editable ZUNO components powered by Base UI",
+  "description": "Install and update editable Zuno UI React components built with TypeScript, Base UI and Tailwind CSS.",
   "license": "MIT",
   "homepage": "https://zunoui.dev",
   "repository": {
@@ -13,14 +13,22 @@
     "url": "https://github.com/zuno-ui/zuno/issues"
   },
   "keywords": [
+    "zuno-ui",
     "react",
-    "components",
+    "react-components",
+    "ui-components",
+    "typescript",
     "base-ui",
     "tailwindcss",
+    "component-library",
+    "design-system",
+    "accessibility",
     "shadcn",
+    "shadcn-registry",
     "registry",
     "cli",
-    "ui"
+    "nextjs",
+    "vite"
   ],
   "type": "module",
   "bin": {

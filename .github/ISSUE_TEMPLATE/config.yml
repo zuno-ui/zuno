@@ -6,3 +6,9 @@ contact_links:
   - name: Documentation
     url: https://zunoui.dev/docs
     about: Installation, components and accessibility notes.
+  - name: Ask a question
+    url: https://github.com/zuno-ui/zuno/discussions/categories/q-a
+    about: Get help with installation, theming or component behavior.
+  - name: Show your project
+    url: https://github.com/zuno-ui/zuno/discussions/categories/show-and-tell
+    about: Share a screenshot, a demo and the components you customized.

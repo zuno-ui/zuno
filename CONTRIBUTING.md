@@ -1,6 +1,6 @@
-# Contributing to ZUNO
+# Contributing to Zuno UI
 
-ZUNO is an alpha React component library. Focused bug reports, fixes, documentation improvements and component proposals with a concrete use case are welcome. Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [security policy](SECURITY.md), not a public issue.
+Zuno UI is an alpha React component library. Focused bug reports, fixes, documentation improvements and component proposals with a concrete use case are welcome. Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [security policy](SECURITY.md), not a public issue.
 
 ## Before starting
 
@@ -63,7 +63,7 @@ A new component touches several places. Keep them in sync in the same PR:
 
 1. The source in `registry/ui/` (Base UI based) or `registry/components/` (compositions).
 2. Its entry in `registry.json`, with pinned npm dependencies and `@zuno/*` registry dependencies.
-3. Its status and `kind` in `compatibility.json`. Budgets follow the kind: `base-ui` 5 kB JS / 1.5 kB CSS and `html-css` or `composition` 2 kB / 1 kB (incremental gzip). A component that wraps a third-party engine, such as Calendar on react-day-picker, uses `integration` and must declare its own `budget` and a `budgetNote` explaining the cost; add the engine as a pinned dependency, and set `upstream` in its catalog metadata so the docs link to the engine. A `composition` is measured without the ZUNO components it imports (they have their own budgets), so its 2 kB covers only the code it adds; the first-install figure still reports the full cost.
+3. Its status and `kind` in `compatibility.json`. Budgets follow the kind: `base-ui` 5 kB JS / 1.5 kB CSS and `html-css` or `composition` 2 kB / 1 kB (incremental gzip). A component that wraps a third-party engine, such as Calendar on react-day-picker, uses `integration` and must declare its own `budget` and a `budgetNote` explaining the cost; add the engine as a pinned dependency, and set `upstream` in its catalog metadata so the docs link to the engine. A `composition` is measured without the Zuno UI components it imports (they have their own budgets), so its 2 kB covers only the code it adds; the first-install figure still reports the full cost.
 4. Its metadata and examples in `packages/showcase/src/catalog-meta.ts` and the matching renderers in `packages/showcase/src/catalog.tsx`.
 5. The component in the `ui` object of `apps/docs/src/components/gallery.tsx` and both `fixtures/*/src/demo.tsx`, plus its type in `DemoComponents`.
 
