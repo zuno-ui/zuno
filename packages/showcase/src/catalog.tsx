@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useId, useRef, useState, type ComponentType, type ComponentProps, type ReactNode, type ReactElement, type SVGProps } from "react"
 import type { DateRange, DayPickerProps } from "react-day-picker"
 import { es } from "react-day-picker/locale"
-import { meta, type ComponentMeta, type ExampleMeta } from "./catalog-meta"
+import { controlPaths, meta, type ComponentMeta, type ExampleMeta } from "./catalog-meta"
 export { meta, componentNames, metaByName } from "./catalog-meta"
 export type { ComponentMeta, ExampleMeta } from "./catalog-meta"
 
@@ -15,7 +15,49 @@ type CommandAction = { value: string; label: string; shortcut?: string; disabled
 type CommandSection = { value: string; items: CommandAction[] }
 type DatePickerDemoProps = { id?: string; placeholder?: string; disabled?: boolean; locale?: DayPickerProps["locale"]; formatOptions?: Intl.DateTimeFormatOptions; calendarProps?: Omit<DayPickerProps, "mode" | "selected" | "onSelect" | "required" | "locale">; className?: string; "aria-label"?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }
 
+type DemoPart = ComponentType<{ children: ReactNode }>
+type DemoAction = ComponentType<{ children: ReactNode; onClick: () => void }>
+type DemoSearch = ComponentType<{ "aria-label": string; placeholder?: string }>
+type DemoFilter = ComponentType<{ children: ReactNode; autoHighlight?: boolean }>
+
 export type DemoComponents = {
+  NumberInput: ComponentType<{ min?: number; max?: number; defaultValue?: number; "aria-label": string }>
+  TagInput: ComponentType<{ label: string; placeholder?: string; maxTags?: number; defaultValue?: string[] }>
+  AsyncCombobox: ComponentType<{ label: string; placeholder?: string; loadOptions: typeof loadCities }>
+  Listbox: ComponentType<{ children: ReactNode; defaultValue: string[]; multiple: true }>
+  ListboxLabel: DemoPart
+  ListboxList: DemoPart
+  ListboxItem: ComponentType<{ value: string; children: ReactNode }>
+  Autocomplete: ComponentType<{ items: string[]; children: ReactNode }>
+  AutocompleteInput: DemoSearch
+  AutocompleteContent: DemoPart
+  AutocompleteEmpty: DemoPart
+  AutocompleteList: ComponentType<{ children: (item: string) => ReactNode }>
+  AutocompleteItem: ComponentType<{ value: string; children: ReactNode }>
+  Meter: ComponentType<{ value: number; children: ReactNode }>
+  PreviewCard: DemoPart
+  PreviewCardTrigger: ComponentType<{ href: string; className?: string; children: ReactNode }>
+  PreviewCardContent: DemoPart
+  Toolbar: ComponentType<{ "aria-label": string; children: ReactNode }>
+  ToolbarButton: DemoAction
+  ToolbarSeparator: ComponentType
+  ContextMenu: DemoPart
+  ContextMenuTrigger: ComponentType<{ tabIndex: number; className?: string; children: ReactNode }>
+  ContextMenuContent: DemoPart
+  ContextMenuItem: DemoAction
+  Menubar: ComponentType<{ "aria-label": string; children: ReactNode }>
+  MenubarMenu: DemoPart
+  MenubarTrigger: DemoPart
+  MenubarContent: DemoPart
+  MenubarItem: DemoAction
+  SelectFilterProvider: DemoFilter
+  SelectInput: DemoSearch
+  SelectEmpty: DemoPart
+  SelectList: DemoPart
+  DropdownMenuFilterProvider: DemoFilter
+  DropdownMenuInput: DemoSearch
+  DropdownMenuEmpty: DemoPart
+  DropdownMenuList: DemoPart
   Input: ComponentType<ComponentProps<"input">>
   Textarea: ComponentType<ComponentProps<"textarea">>
   Button: ComponentType<ComponentProps<"button"> & { variant?: "default" | "secondary" | "outline" | "ghost" | "destructive" | "link"; size?: "sm" | "default" | "lg" | "icon"; loading?: boolean; render?: ReactElement }>
@@ -256,7 +298,7 @@ export type DemoComponents = {
   DropdownMenuLabel: ComponentType<{ children?: ReactNode; className?: string }>
   DropdownMenuSeparator: ComponentType<{ className?: string }>
   Select: ComponentType<{ children?: ReactNode; defaultValue?: string; value?: string; onValueChange?: (value: string | null, eventDetails: unknown) => void; name?: string; disabled?: boolean }>
-  SelectTrigger: ComponentType<{ children?: ReactNode; className?: string }>
+  SelectTrigger: ComponentType<{ "aria-label"?: string; children?: ReactNode; className?: string }>
   SelectValue: ComponentType<{ placeholder?: string; className?: string }>
   SelectContent: ComponentType<{ children?: ReactNode; className?: string; sideOffset?: number }>
   SelectItem: ComponentType<{ children?: ReactNode; value: string; className?: string; disabled?: boolean }>
@@ -264,7 +306,7 @@ export type DemoComponents = {
   SelectGroupLabel: ComponentType<{ children?: ReactNode; className?: string }>
   SelectSeparator: ComponentType<{ className?: string }>
   ToastProvider: ComponentType<{ children?: ReactNode }>
-  Toaster: ComponentType<{ className?: string }>
+  Toaster: ComponentType<{ className?: string; "aria-label"?: string }>
   useToast: () => { add: (options: { title?: ReactNode; description?: ReactNode; type?: string; timeout?: number }) => string; close: (id?: string) => void }
   DescriptionList: ComponentType<ComponentProps<"dl"> & { layout?: "stacked" | "inline"; divided?: boolean }>
   DescriptionListItem: ComponentType<ComponentProps<"div">>
@@ -386,7 +428,7 @@ const tableProjects = [
 
 function TableProjects({ ui, caption }: { ui: DemoComponents; caption?: boolean }) {
   const { Table, TableCaption, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, StatusBadge } = ui
-  return <Table className="min-w-[28rem]" containerProps={{ className: "max-w-xl", tabIndex: 0, role: "region", "aria-label": "Active projects" }}>
+  return <Table className="min-w-[28rem]" containerProps={{ className: "max-w-xl", tabIndex: 0, role: "region", "aria-label": caption ? "Quarterly projects" : "Active projects" }}>
     {caption && <TableCaption>Active projects this quarter.</TableCaption>}
     <TableHeader><TableRow><TableHead>Project</TableHead><TableHead>Status</TableHead><TableHead className="text-end">Budget</TableHead></TableRow></TableHeader>
     <TableBody>{tableProjects.map(project => <TableRow key={project.name}><TableCell className="font-medium">{project.name}</TableCell><TableCell><StatusBadge status={project.status}>{project.label}</StatusBadge></TableCell><TableCell className="text-end tabular-nums">{project.budget}</TableCell></TableRow>)}</TableBody>
@@ -407,9 +449,9 @@ function TableSelectionExample({ ui }: { ui: DemoComponents }) {
 const faq = [["billing", "How does billing work?", "Plans are billed monthly and you can cancel anytime from settings."], ["team", "Can I invite my team?", "Yes, Pro includes up to 10 members; Team has no limit."], ["export", "Can I export my data?", "Export any project as JSON or CSV from its settings page."]]
 const settingsSections = [["profile", "Profile", "Name, photo and public details."], ["notifications", "Notifications", "Email and push preferences."], ["security", "Security", "Password, sessions and two-factor authentication."]]
 
-function AccordionList({ ui, items, multiple, defaultValue }: { ui: DemoComponents; items: string[][]; multiple?: boolean; defaultValue?: string[] }) {
+function AccordionList({ ui, items, multiple, defaultValue, preview }: { ui: DemoComponents; preview?: boolean; items: string[][]; multiple?: boolean; defaultValue?: string[] }) {
   const { Accordion, AccordionItem, AccordionTrigger, AccordionContent } = ui
-  return <Accordion multiple={multiple} defaultValue={defaultValue} className="max-w-md">{items.map(([value, title, body]) => <AccordionItem key={value} value={value}><AccordionTrigger>{title}</AccordionTrigger><AccordionContent>{body}</AccordionContent></AccordionItem>)}</Accordion>
+  return <Accordion multiple={multiple} defaultValue={defaultValue} className="max-w-md">{items.map(([value, title, body]) => <AccordionItem key={value} value={value}><AccordionTrigger>{title}{preview && <span className="sr-only"> (preview)</span>}</AccordionTrigger><AccordionContent>{body}</AccordionContent></AccordionItem>)}</Accordion>
 }
 
 function CollapsibleRepos({ ui }: { ui: DemoComponents }) {
@@ -424,29 +466,29 @@ function CollapsibleRepos({ ui }: { ui: DemoComponents }) {
   </Collapsible>
 }
 
-function CalendarSingle({ ui }: { ui: DemoComponents }) {
+function CalendarSingle({ ui, label = "Calendar months" }: { ui: DemoComponents; label?: string }) {
   const { Calendar } = ui
   const [date, setDate] = useState<Date | undefined>(() => new Date())
-  return <Calendar mode="single" selected={date} onSelect={setDate} footer={<p className="pt-3 text-xs text-muted-foreground" aria-live="polite">{date ? "Selected: " + date.toLocaleDateString("en-US", { dateStyle: "long" }) : "Pick a day."}</p>} />
+  return <Calendar labels={{ labelNav: () => label }} mode="single" selected={date} onSelect={setDate} footer={<p className="pt-3 text-xs text-muted-foreground" aria-live="polite">{date ? "Selected: " + date.toLocaleDateString("en-US", { dateStyle: "long" }) : "Pick a day."}</p>} />
 }
 
 function CalendarRange({ ui }: { ui: DemoComponents }) {
   const { Calendar } = ui
   const [range, setRange] = useState<DateRange | undefined>()
-  return <Calendar mode="range" numberOfMonths={2} selected={range} onSelect={setRange} />
+  return <Calendar labels={{ labelNav: () => "Date range months" }} mode="range" numberOfMonths={2} selected={range} onSelect={setRange} />
 }
 
 function CalendarDisabled({ ui }: { ui: DemoComponents }) {
   const { Calendar } = ui
   const [today] = useState(() => new Date())
   const [date, setDate] = useState<Date | undefined>()
-  return <Calendar mode="single" selected={date} onSelect={setDate} disabled={[{ before: today }, { dayOfWeek: [0, 6] }]} startMonth={today} endMonth={new Date(today.getFullYear(), today.getMonth() + 2)} />
+  return <Calendar labels={{ labelNav: () => "Available months" }} mode="single" selected={date} onSelect={setDate} disabled={[{ before: today }, { dayOfWeek: [0, 6] }]} startMonth={today} endMonth={new Date(today.getFullYear(), today.getMonth() + 2)} />
 }
 
 function CalendarLocale({ ui }: { ui: DemoComponents }) {
   const { Calendar } = ui
   const [date, setDate] = useState<Date | undefined>()
-  return <Calendar mode="single" selected={date} onSelect={setDate} locale={es} captionLayout="dropdown" startMonth={new Date(1950, 0)} endMonth={new Date(2030, 11)} />
+  return <Calendar labels={{ labelNav: () => "Meses" }} mode="single" selected={date} onSelect={setDate} locale={es} captionLayout="dropdown" startMonth={new Date(1950, 0)} endMonth={new Date(2030, 11)} />
 }
 
 function DatePickerBasic({ ui }: { ui: DemoComponents }) {
@@ -515,7 +557,11 @@ function RadioStates({ ui }: { ui: DemoComponents }) {
   return <ui.RadioGroup aria-label="Shipping" defaultValue="standard"><RadioOption ui={ui} id={id} value="standard" label="Standard" /><RadioOption ui={ui} id={id} value="express" label="Express" /><RadioOption ui={ui} id={id} value="same-day" label="Same day (unavailable)" disabled /></ui.RadioGroup>
 }
 
-const alignIcon = (lines: string) => <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d={lines} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+const strokeIcon = (lines: string) => <svg className="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d={lines} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+const boldIcon = strokeIcon(controlPaths.bold)
+const italicIcon = strokeIcon(controlPaths.italic)
+const underlineIcon = strokeIcon(controlPaths.underline)
+const minusIcon = strokeIcon(controlPaths.minus)
 const alignments = [["left", "Align left", "M2.5 4h11M2.5 8h7M2.5 12h9"], ["center", "Align center", "M2.5 4h11M4.5 8h7M3.5 12h9"], ["right", "Align right", "M2.5 4h11M6.5 8h7M4.5 12h9"]] as const
 const starIcon = <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m8 2 1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3l-3.7 2 .8-4.1L2 6.3l4.2-.5L8 2Z" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round" /></svg>
 
@@ -553,26 +599,26 @@ function SheetForm({ ui }: { ui: DemoComponents }) {
   return <Sheet><SheetTrigger render={<Button variant="outline">Edit profile</Button>} /><SheetContent><SheetHeader><SheetTitle>Edit profile</SheetTitle><SheetDescription>Changes are visible to your team.</SheetDescription></SheetHeader><div className="grid gap-2"><Label htmlFor={id + "name"}>Name</Label><Input id={id + "name"} defaultValue="Ana García" /></div><div className="grid gap-2"><Label htmlFor={id + "role"}>Role</Label><Input id={id + "role"} defaultValue="Product designer" /></div><SheetFooter><SheetClose render={<Button variant="outline">Cancel</Button>} /><SheetClose render={<Button>Save</Button>} /></SheetFooter></SheetContent></Sheet>
 }
 
-function Crumbs({ ui, separator, collapsed }: { ui: DemoComponents; separator?: ReactNode; collapsed?: boolean }) {
+function Crumbs({ ui, separator, collapsed, label = "Breadcrumb" }: { ui: DemoComponents; label?: string; separator?: ReactNode; collapsed?: boolean }) {
   const { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis, breadcrumbLinkClass, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } = ui
   const sep = <BreadcrumbSeparator>{separator}</BreadcrumbSeparator>
-  if (collapsed) return <Breadcrumb><BreadcrumbList>
+  if (collapsed) return <Breadcrumb aria-label="Project path"><BreadcrumbList>
     <BreadcrumbItem><BreadcrumbLink href="#" onClick={preventNav}>Home</BreadcrumbLink></BreadcrumbItem>{sep}
     <BreadcrumbItem><DropdownMenu><DropdownMenuTrigger render={<button type="button" className={breadcrumbLinkClass} />}><BreadcrumbEllipsis /></DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem>Workspace</DropdownMenuItem><DropdownMenuItem>Projects</DropdownMenuItem></DropdownMenuContent></DropdownMenu></BreadcrumbItem>{sep}
     <BreadcrumbItem><BreadcrumbPage title="Quarterly roadmap and delivery plan for 2026">Quarterly roadmap and delivery plan for 2026</BreadcrumbPage></BreadcrumbItem>
   </BreadcrumbList></Breadcrumb>
-  return <Breadcrumb><BreadcrumbList>
+  return <Breadcrumb aria-label={label}><BreadcrumbList>
     <BreadcrumbItem><BreadcrumbLink href="#" onClick={preventNav}>Home</BreadcrumbLink></BreadcrumbItem>{sep}
     <BreadcrumbItem><BreadcrumbLink href="#" onClick={preventNav}>Components</BreadcrumbLink></BreadcrumbItem>{sep}
     <BreadcrumbItem><BreadcrumbPage>Breadcrumb</BreadcrumbPage></BreadcrumbItem>
   </BreadcrumbList></Breadcrumb>
 }
 
-function Pages({ ui, total = 3, initial = 2 }: { ui: DemoComponents; total?: number; initial?: number }) {
+function Pages({ ui, total = 3, initial = 2, label = "Project pages" }: { ui: DemoComponents; label?: string; total?: number; initial?: number }) {
   const { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, PaginationEllipsis, paginationRange } = ui
   const [page, setPage] = useState(initial)
   const go = (p: number): ComponentProps<"a">["onClick"] => event => { event.preventDefault(); setPage(p) }
-  return <Pagination><PaginationContent>
+  return <Pagination aria-label={label}><PaginationContent>
     <PaginationItem><PaginationPrevious href="#" onClick={go(page - 1)} disabled={page === 1} /></PaginationItem>
     {paginationRange(page, total).map((p, i) => <PaginationItem key={i}>{p === "ellipsis" ? <PaginationEllipsis /> : <PaginationLink href="#" onClick={go(p)} isActive={p === page}>{p}</PaginationLink>}</PaginationItem>)}
     <PaginationItem><PaginationNext href="#" onClick={go(page + 1)} disabled={page === total} /></PaginationItem>
@@ -752,7 +798,7 @@ function SidebarShell({ ui, collapsible = "offcanvas", defaultOpen = true, short
   const go = (id: string): ComponentProps<"a">["onClick"] => event => { event.preventDefault(); setPage(id) }
   const title = [...sidebarLinks, { id: "profile", label: "Profile" }, { id: "billing", label: "Billing" }].find(link => link.id === page)?.label
   return <SidebarProvider defaultOpen={defaultOpen} shortcut={shortcut} className="h-[28rem] min-h-0 w-full max-w-3xl overflow-hidden rounded-xl border border-border">
-    <Sidebar collapsible={collapsible} className="h-full">
+    <Sidebar aria-label={shortcut ? "Workspace preview" : nested ? "Nested workspace" : collapsible === "icon" ? "Compact workspace" : "Workspace"} collapsible={collapsible} className="h-full">
       <SidebarHeader><div className="flex min-h-9 items-center gap-2 px-2.5 text-sm font-semibold"><span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded bg-foreground text-[10px] text-background">A</span><span className="truncate group-data-[collapsible=icon]/sidebar:sr-only">Acme Inc.</span></div></SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -815,9 +861,9 @@ const navProducts = [["Analytics", "Dashboards and reports for every team."], ["
 const navResources = ["Documentation", "Changelog", "Community"]
 const preventNav: ComponentProps<"a">["onClick"] = event => event.preventDefault()
 
-function NavMenuBasic({ ui }: { ui: DemoComponents }) {
+function NavMenuBasic({ ui, label = "Products" }: { ui: DemoComponents; label?: string }) {
   const { NavigationMenu, NavigationMenuList, NavigationMenuItem, NavigationMenuTrigger, NavigationMenuContent, NavigationMenuLink, navigationMenuTriggerClass } = ui
-  return <NavigationMenu aria-label="Main"><NavigationMenuList>
+  return <NavigationMenu aria-label={label}><NavigationMenuList>
     <NavigationMenuItem><NavigationMenuTrigger>Products</NavigationMenuTrigger><NavigationMenuContent><ul className="grid gap-1 sm:grid-cols-2">{navProducts.map(([title, description]) => <li key={title}><NavigationMenuLink href="#" onClick={preventNav}><span className="font-medium">{title}</span><span className="block text-muted-foreground">{description}</span></NavigationMenuLink></li>)}</ul></NavigationMenuContent></NavigationMenuItem>
     <NavigationMenuItem><NavigationMenuTrigger>Resources</NavigationMenuTrigger><NavigationMenuContent className="w-64"><ul className="grid gap-1">{navResources.map(title => <li key={title}><NavigationMenuLink href="#" onClick={preventNav}>{title}</NavigationMenuLink></li>)}</ul></NavigationMenuContent></NavigationMenuItem>
     <NavigationMenuItem><NavigationMenuLink href="#" onClick={preventNav} className={navigationMenuTriggerClass}>Pricing</NavigationMenuLink></NavigationMenuItem>
@@ -831,16 +877,16 @@ const comboboxSkills = ["React", "TypeScript", "Node.js", "GraphQL", "Tailwind C
 function ComboboxBasic({ ui }: { ui: DemoComponents }) {
   const { Combobox, ComboboxInput, ComboboxContent, ComboboxEmpty, ComboboxList, ComboboxItem, Label } = ui
   const id = useId()
-  return <div className="flex w-full max-w-xs flex-col gap-2">
+  return <div className="flex min-w-0 w-full max-w-xs flex-col gap-2">
     <Label htmlFor={id}>Framework</Label>
     <Combobox items={comboboxFrameworks}><ComboboxInput id={id} placeholder="Search a framework" showClear /><ComboboxContent><ComboboxEmpty>No framework found.</ComboboxEmpty><ComboboxList>{(item: string) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}</ComboboxList></ComboboxContent></Combobox>
   </div>
 }
 
 // Toast needs a provider ancestor and a hook; each demo is self-contained with its own provider + viewport.
-function ToastExample({ ui }: { ui: DemoComponents }) {
+function ToastExample({ ui, label = "Notifications" }: { ui: DemoComponents; label?: string }) {
   const { ToastProvider, Toaster } = ui
-  return <ToastProvider><ToastTriggers ui={ui} /><Toaster /></ToastProvider>
+  return <ToastProvider><ToastTriggers ui={ui} /><Toaster aria-label={label} /></ToastProvider>
 }
 function ToastTriggers({ ui }: { ui: DemoComponents }) {
   const { Button, useToast } = ui
@@ -1002,7 +1048,7 @@ const toolbarProjects = [
   { name: "Design system", owner: "Omar Haddad", status: "paused" },
 ]
 
-function DataToolbarTableDemo({ ui }: { ui: DemoComponents }) {
+function DataToolbarTableDemo({ ui, label = "Projects" }: { ui: DemoComponents; label?: string }) {
   const { DataToolbar, DataToolbarFilters, DataToolbarActions, DataToolbarDensity, DataToolbarCount, SearchInput, NativeSelect, NativeSelectOption, Button, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, StatusBadge } = ui
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState("all")
@@ -1020,7 +1066,7 @@ function DataToolbarTableDemo({ ui }: { ui: DemoComponents }) {
       </DataToolbarActions>
     </DataToolbar>
     <DataToolbarCount>{rows.length} of {toolbarProjects.length} projects</DataToolbarCount>
-    <Table density={density} containerProps={{ tabIndex: 0, role: "region", "aria-label": "Projects" }}>
+    <Table density={density} containerProps={{ tabIndex: 0, role: "region", "aria-label": label }}>
       <TableHeader><TableRow><TableHead>Project</TableHead><TableHead>Owner</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
       <TableBody>{rows.map(project => <TableRow key={project.name}><TableCell className="font-medium">{project.name}</TableCell><TableCell>{project.owner}</TableCell><TableCell><StatusBadge status={project.status === "active" ? "success" : "neutral"}>{project.status === "active" ? "Active" : "Paused"}</StatusBadge></TableCell></TableRow>)}
         {!rows.length && <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">No projects match these filters.</TableCell></TableRow>}
@@ -1048,7 +1094,7 @@ const invoices = [
   { id: "INV-1045", customer: "Umbrella", amount: "$310.00" },
 ]
 
-function BulkActionsTableDemo({ ui }: { ui: DemoComponents }) {
+function BulkActionsTableDemo({ ui, label = "Invoices" }: { ui: DemoComponents; label?: string }) {
   const { BulkActionsBar, Button, Checkbox, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } = ui
   const [rows, setRows] = useState(invoices)
   const [selected, setSelected] = useState<string[]>([])
@@ -1066,7 +1112,7 @@ function BulkActionsTableDemo({ ui }: { ui: DemoComponents }) {
       </BulkActionsBar>
       {selected.length === 0 && <div className="flex items-center justify-between gap-3 px-3 text-sm text-muted-foreground">{rows.length} invoices<Button variant="outline" size="sm">Export all</Button></div>}
     </div>
-    <Table containerProps={{ tabIndex: 0, role: "region", "aria-label": "Invoices" }}>
+    <Table containerProps={{ tabIndex: 0, role: "region", "aria-label": label }}>
       <TableHeader><TableRow><TableHead><Checkbox id={selectAllId} aria-label="Select all invoices" checked={all} indeterminate={selected.length > 0 && !all} onCheckedChange={checked => setSelected(checked ? rows.map(row => row.id) : [])} /></TableHead><TableHead>Invoice</TableHead><TableHead>Customer</TableHead><TableHead className="text-end">Amount</TableHead></TableRow></TableHeader>
       <TableBody>{rows.map(row => <TableRow key={row.id} data-state={selected.includes(row.id) ? "selected" : undefined}><TableCell><Checkbox aria-label={`Select ${row.id}`} checked={selected.includes(row.id)} onCheckedChange={checked => setSelected(current => checked ? [...current, row.id] : current.filter(id => id !== row.id))} /></TableCell><TableCell className="font-medium">{row.id}</TableCell><TableCell>{row.customer}</TableCell><TableCell className="text-end tabular-nums">{row.amount}</TableCell></TableRow>)}
         {!rows.length && <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">All invoices archived. <Button variant="link" size="sm" onClick={() => setRows(invoices)}>Restore</Button></TableCell></TableRow>}
@@ -1191,7 +1237,7 @@ function CommandPaletteDemo({ ui, hotkey }: { ui: DemoComponents; hotkey?: false
   </div>
 }
 
-function PageNavigationDemo({ ui }: { ui: DemoComponents }) {
+function PageNavigationDemo({ ui, label = "Article sections" }: { ui: DemoComponents; label?: string }) {
   const { PageNavigation } = ui
   const prefix = useId().replace(/:/g, "")
   const sections = [
@@ -1204,7 +1250,7 @@ function PageNavigationDemo({ ui }: { ui: DemoComponents }) {
     <article className="flex flex-col gap-10 text-sm">
       {sections.map(section => <section key={section.id} className="min-h-40"><h3 id={section.id} className="mb-2 scroll-mt-24 font-medium">{section.label}</h3><p className="text-muted-foreground">{section.text}</p></section>)}
     </article>
-    <PageNavigation className="sticky top-24 self-start" items={sections.map(({ id, label, level }) => ({ id, label, level }))} />
+    <PageNavigation aria-label={label} className="sticky top-24 self-start" items={sections.map(({ id, label, level }) => ({ id, label, level }))} />
   </div>
 }
 
@@ -1215,12 +1261,12 @@ const checkoutSteps = [
   { id: "review", label: "Review" },
 ]
 
-function StepperFlowDemo({ ui }: { ui: DemoComponents }) {
+function StepperFlowDemo({ ui, label = "Checkout progress" }: { ui: DemoComponents; label?: string }) {
   const { Stepper, Button } = ui
   const [step, setStep] = useState("shipping")
   const index = checkoutSteps.findIndex(item => item.id === step)
   return <div className="flex w-full flex-col gap-4">
-    <Stepper current={step} onStepChange={setStep} steps={checkoutSteps} />
+    <Stepper aria-label={label} current={step} onStepChange={setStep} steps={checkoutSteps} />
     <div className="flex gap-2">
       <Button variant="outline" size="sm" disabled={index === 0} onClick={() => setStep(checkoutSteps[index - 1].id)}>Back</Button>
       <Button size="sm" disabled={index === checkoutSteps.length - 1} onClick={() => setStep(checkoutSteps[index + 1].id)}>Continue</Button>
@@ -1231,7 +1277,7 @@ function StepperFlowDemo({ ui }: { ui: DemoComponents }) {
 function StepperVerticalDemo({ ui }: { ui: DemoComponents }) {
   const { Stepper } = ui
   const [step, setStep] = useState("domain")
-  return <Stepper orientation="vertical" current={step} onStepChange={setStep} className="w-full max-w-xs" steps={[
+  return <Stepper aria-label="Setup progress" orientation="vertical" current={step} onStepChange={setStep} className="w-full max-w-xs" steps={[
     { id: "project", label: "Create project" },
     { id: "repository", label: "Connect repository", error: true, description: "Permission denied" },
     { id: "domain", label: "Add a domain" },
@@ -1239,7 +1285,7 @@ function StepperVerticalDemo({ ui }: { ui: DemoComponents }) {
   ]} />
 }
 
-function SplitLayoutDetailsDemo({ ui }: { ui: DemoComponents }) {
+function SplitLayoutDetailsDemo({ ui, label = "Invoice details" }: { ui: DemoComponents; label?: string }) {
   const { SplitLayout, SplitLayoutMain, SplitLayoutAside, SplitLayoutTrigger, DescriptionList, DescriptionListItem, DescriptionListTerm, DescriptionListDetails } = ui
   return <div className="w-full">
     <SplitLayout asideWidth="12rem" mainMinWidth="16rem">
@@ -1247,7 +1293,7 @@ function SplitLayoutDetailsDemo({ ui }: { ui: DemoComponents }) {
         <div className="mb-3 flex items-center justify-between gap-2"><h3 className="text-sm font-medium">Invoice INV-1042</h3><SplitLayoutTrigger aria-label="Details panel" /></div>
         <p className="text-sm text-muted-foreground">Northwind ordered 25 seats of the Pro plan. The invoice was sent on October 1 and is due in 14 days.</p>
       </SplitLayoutMain>
-      <SplitLayoutAside aria-label="Details" className="rounded-lg border border-border p-4">
+      <SplitLayoutAside aria-label={label} className="rounded-lg border border-border p-4">
         <DescriptionList><DescriptionListItem><DescriptionListTerm>Status</DescriptionListTerm><DescriptionListDetails>Sent</DescriptionListDetails></DescriptionListItem><DescriptionListItem><DescriptionListTerm>Amount</DescriptionListTerm><DescriptionListDetails>$1,250.00</DescriptionListDetails></DescriptionListItem><DescriptionListItem><DescriptionListTerm>Due</DescriptionListTerm><DescriptionListDetails>Oct 15</DescriptionListDetails></DescriptionListItem></DescriptionList>
       </SplitLayoutAside>
     </SplitLayout>
@@ -1269,13 +1315,129 @@ function SplitLayoutStartDemo({ ui }: { ui: DemoComponents }) {
   </div>
 }
 
+const destinations = ["Berlin", "Boston", "Lisbon", "London", "Madrid", "Montréal"]
+
+async function loadCities(query: string, signal: AbortSignal, cursor = "0") {
+  signal.throwIfAborted()
+  const matches = destinations.filter(city => city.toLowerCase().includes(query.toLowerCase()))
+  const start = Number(cursor)
+  const items = matches.slice(start, start + 3).map(label => ({ label, value: label }))
+  return { items, nextCursor: start + 3 < matches.length ? String(start + 3) : undefined }
+}
+
+const renderNumberInput: Render = ({ NumberInput }) => (
+  <div className="grid w-full max-w-xs grid-cols-1 gap-2">
+    <span className="text-sm font-medium">Team seats</span>
+    <NumberInput aria-label="Team seats" min={1} max={20} defaultValue={4} />
+  </div>
+)
+
+const renderTagInput: Render = ({ TagInput }) => (
+  <div className="grid w-full max-w-xs grid-cols-1 gap-2">
+    <span className="text-sm font-medium">Project tags</span>
+    <TagInput label="Project tags" defaultValue={["Design", "React"]} maxTags={4} placeholder="Add a tag" />
+  </div>
+)
+
+const renderAsyncCombobox: Render = ({ AsyncCombobox }) => (
+  <div className="grid w-full max-w-xs grid-cols-1 gap-2">
+    <span className="text-sm font-medium">Destination</span>
+    <AsyncCombobox label="Destination" placeholder="Search cities" loadOptions={loadCities} />
+  </div>
+)
+
+const renderListbox: Render = ({ Listbox, ListboxLabel, ListboxList, ListboxItem }) => (
+  <div className="w-full max-w-xs">
+    <Listbox multiple defaultValue={["email"]}>
+      <ListboxLabel>Notifications</ListboxLabel>
+      <ListboxList>
+        <ListboxItem value="email">Email</ListboxItem>
+        <ListboxItem value="push">Push notifications</ListboxItem>
+        <ListboxItem value="sms">Text message</ListboxItem>
+      </ListboxList>
+    </Listbox>
+  </div>
+)
+
+const renderAutocomplete: Render = ({ Autocomplete, AutocompleteInput, AutocompleteContent, AutocompleteEmpty, AutocompleteList, AutocompleteItem }) => (
+  <div className="grid w-full max-w-xs grid-cols-1 gap-2">
+    <span className="text-sm font-medium">Job title</span>
+    <Autocomplete items={["Designer", "Developer", "Writer"]}>
+      <AutocompleteInput aria-label="Job title" placeholder="Job title" />
+      <AutocompleteContent>
+        <AutocompleteEmpty>No matches</AutocompleteEmpty>
+        <AutocompleteList>
+          {(item: string) => <AutocompleteItem key={item} value={item}>{item}</AutocompleteItem>}
+        </AutocompleteList>
+      </AutocompleteContent>
+    </Autocomplete>
+  </div>
+)
+
+const renderMeter: Render = ({ Meter }) => (
+  <div className="w-full max-w-xs">
+    <Meter value={68}>Storage used</Meter>
+  </div>
+)
+
+const renderPreviewCard: Render = ({ PreviewCard, PreviewCardTrigger, PreviewCardContent }) => (
+  <div className="flex w-full justify-center">
+    <PreviewCard>
+      <PreviewCardTrigger href="/components/button" className="underline">Button</PreviewCardTrigger>
+      <PreviewCardContent>Explore button sizes, loading states and icon actions.</PreviewCardContent>
+    </PreviewCard>
+  </div>
+)
+
+const renderContextMenu: Render = ({ ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem }) => (
+  <div className="w-full max-w-xs">
+    <ContextMenu>
+      <ContextMenuTrigger tabIndex={0} className="rounded-lg border border-border p-4">
+        Right-click here or <button type="button" className="underline" onClick={() => window.print()}>print page</button>
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem onClick={() => window.print()}>Print page</ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  </div>
+)
+
+const renderToolbar: Render = ({ Toolbar, ToolbarButton, ToolbarSeparator }) => (
+  <div className="w-full max-w-xs">
+    <Toolbar aria-label="Page tools">
+      <ToolbarButton onClick={() => window.scrollTo(0, 0)}>Top</ToolbarButton>
+      <ToolbarSeparator />
+      <ToolbarButton onClick={() => window.print()}>Print</ToolbarButton>
+    </Toolbar>
+  </div>
+)
+
+const renderMenubar: Render = ({ Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem }) => (
+  <div className="w-full max-w-xs">
+    <Menubar aria-label="Document commands">
+      <MenubarMenu>
+        <MenubarTrigger>File</MenubarTrigger>
+        <MenubarContent>
+          <MenubarItem onClick={() => window.print()}>Print</MenubarItem>
+        </MenubarContent>
+      </MenubarMenu>
+      <MenubarMenu>
+        <MenubarTrigger>View</MenubarTrigger>
+        <MenubarContent>
+          <MenubarItem onClick={() => window.scrollTo(0, 0)}>Scroll to top</MenubarItem>
+        </MenubarContent>
+      </MenubarMenu>
+    </Menubar>
+  </div>
+)
+
 const renderers: Record<string, { preview: Render; examples: Record<string, Render> }> = {
   button: {
     preview: ({ Button }) => <Button>Create project</Button>,
     examples: {
       "button-variants": ({ Button }) => <div className="showcase-button-row"><Button>Save</Button><Button variant="secondary">Duplicate</Button><Button variant="outline">Cancel</Button><Button variant="ghost">Discard</Button><Button variant="destructive">Delete</Button><Button variant="link">Show details</Button></div>,
       "button-as-link": ({ Button }) => <Button render={<a href="/docs" />}>Read documentation</Button>,
-      "button-sizes": ({ Button }) => <div className="showcase-button-row items-center"><Button size="sm">Small</Button><Button>Medium</Button><Button size="lg">Large</Button><Button size="icon" aria-label="Add"><span aria-hidden="true">+</span></Button></div>,
+      "button-sizes": ({ Button }) => <div className="showcase-button-row items-center"><Button size="sm">Small</Button><Button>Medium</Button><Button size="lg">Large</Button><Button size="icon" aria-label="Add"><PlusIcon aria-hidden="true" className="size-4" /></Button></div>,
       "button-loading": ui => <ButtonLoadingExample ui={ui} />,
       "button-disabled": ({ Button }) => <div className="showcase-button-row"><Button disabled>Save</Button><Button variant="outline" disabled>No access</Button></div>,
     },
@@ -1285,7 +1447,7 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     examples: {
       "field-validation": ui => <EmailExample ui={ui} />,
       "field-description": ({ Field, FieldLabel, FieldControl, FieldDescription }) => <div className="showcase-example-form"><Field name="project"><FieldLabel>Project name</FieldLabel><FieldControl placeholder="My next project" /><FieldDescription>You can change it later.</FieldDescription></Field></div>,
-      "field-disabled": ({ Field, FieldLabel, FieldControl, FieldDescription }) => <div className="showcase-example-form showcase-disabled"><Field name="workspace" disabled><FieldLabel>Workspace</FieldLabel><FieldControl value="Acme Studio" /><FieldDescription>Managed by your organization.</FieldDescription></Field></div>,
+      "field-disabled": ({ Field, FieldLabel, FieldControl, FieldDescription }) => <div className="showcase-example-form"><Field name="workspace" disabled><FieldLabel>Workspace</FieldLabel><FieldControl value="Acme Studio" /><FieldDescription>Managed by your organization.</FieldDescription></Field></div>,
     },
   },
   input: {
@@ -1368,11 +1530,11 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     },
   },
   breadcrumb: {
-    preview: ui => <Crumbs ui={ui} />,
+    preview: ui => <Crumbs ui={ui} label="Breadcrumb preview" />,
     examples: {
       "breadcrumb-basic": ui => <Crumbs ui={ui} />,
       "breadcrumb-collapsed": ui => <Crumbs ui={ui} collapsed />,
-      "breadcrumb-separator": ui => <Crumbs ui={ui} separator="/" />,
+      "breadcrumb-separator": ui => <Crumbs ui={ui} separator="/" label="Component path" />,
     },
   },
   kbd: {
@@ -1413,10 +1575,10 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
 
 
   pagination: {
-    preview: ui => <Pages ui={ui} total={12} initial={6} />,
+    preview: ui => <Pages ui={ui} label="Pagination preview" total={12} initial={6} />,
     examples: {
       "pagination-basic": ui => <Pages ui={ui} />,
-      "pagination-range": ui => <Pages ui={ui} total={12} initial={1} />,
+      "pagination-range": ui => <Pages ui={ui} label="Search pages" total={12} initial={1} />,
       "pagination-router": ({ Pagination, PaginationContent, PaginationItem, paginationLinkClass }) => <Pagination aria-label="Results pages"><PaginationContent>{[1, 2, 3].map(p => <PaginationItem key={p}><a href="#" onClick={preventNav} className={paginationLinkClass} aria-current={p === 2 ? "page" : undefined}>{p}</a></PaginationItem>)}</PaginationContent></Pagination>,
     },
   },
@@ -1425,7 +1587,7 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     examples: {
       "button-group-outline": ({ ButtonGroup, Button, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem }) => <ButtonGroup aria-label="Message actions"><Button variant="outline">Archive</Button><Button variant="outline">Report</Button><DropdownMenu><DropdownMenuTrigger render={<Button variant="outline" size="icon" aria-label="More actions" />}>{moreIcon}</DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem>Snooze</DropdownMenuItem><DropdownMenuItem>Mark as unread</DropdownMenuItem></DropdownMenuContent></DropdownMenu></ButtonGroup>,
       "button-group-split": ({ ButtonGroup, ButtonGroupSeparator, Button, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem }) => <ButtonGroup aria-label="Publish"><Button>Publish</Button><ButtonGroupSeparator /><DropdownMenu><DropdownMenuTrigger render={<Button size="icon" aria-label="Publish options" />}>{chevronDownIcon}</DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem>Schedule</DropdownMenuItem><DropdownMenuItem>Save as draft</DropdownMenuItem></DropdownMenuContent></DropdownMenu></ButtonGroup>,
-      "button-group-vertical": ({ ButtonGroup, Button }) => <ButtonGroup orientation="vertical" aria-label="Zoom"><Button variant="outline" size="icon" aria-label="Zoom in">+</Button><Button variant="outline" size="icon" aria-label="Zoom out">−</Button></ButtonGroup>,
+      "button-group-vertical": ({ ButtonGroup, Button }) => <ButtonGroup orientation="vertical" aria-label="Zoom"><Button variant="outline" size="icon" aria-label="Zoom in"><PlusIcon aria-hidden="true" className="size-4" /></Button><Button variant="outline" size="icon" aria-label="Zoom out">{minusIcon}</Button></ButtonGroup>,
     },
   },  "aspect-ratio": {
     preview: ({ AspectRatio }) => <div className="w-full max-w-sm"><AspectRatio ratio={16 / 9} className="overflow-hidden rounded-lg bg-muted"><img src={landscape} alt="Mountains at dusk" className="object-cover" /></AspectRatio></div>,
@@ -1443,9 +1605,9 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     },
   },
   empty: {
-    preview: ({ Empty, EmptyMedia, EmptyTitle, EmptyDescription, EmptyActions, Button }) => <Empty className="w-full"><EmptyMedia aria-hidden="true">◍</EmptyMedia><EmptyTitle>No projects yet</EmptyTitle><EmptyDescription>Create your first project to start collaborating with your team.</EmptyDescription><EmptyActions><Button>Create project</Button></EmptyActions></Empty>,
+    preview: ({ Empty, EmptyMedia, EmptyTitle, EmptyDescription, EmptyActions, Button }) => <Empty className="w-full"><EmptyMedia aria-hidden="true">{strokeIcon(controlPaths.folder)}</EmptyMedia><EmptyTitle>No projects yet</EmptyTitle><EmptyDescription>Create your first project to start collaborating with your team.</EmptyDescription><EmptyActions><Button>Create project</Button></EmptyActions></Empty>,
     examples: {
-      "empty-basic": ({ Empty, EmptyMedia, EmptyTitle, EmptyDescription, EmptyActions, Button }) => <Empty className="w-full"><EmptyMedia aria-hidden="true">◍</EmptyMedia><EmptyTitle>No projects yet</EmptyTitle><EmptyDescription>Create your first project to start collaborating with your team.</EmptyDescription><EmptyActions><Button>Create project</Button><Button variant="outline">Import</Button></EmptyActions></Empty>,
+      "empty-basic": ({ Empty, EmptyMedia, EmptyTitle, EmptyDescription, EmptyActions, Button }) => <Empty className="w-full"><EmptyMedia aria-hidden="true">{strokeIcon(controlPaths.folder)}</EmptyMedia><EmptyTitle>No projects yet</EmptyTitle><EmptyDescription>Create your first project to start collaborating with your team.</EmptyDescription><EmptyActions><Button>Create project</Button><Button variant="outline">Import</Button></EmptyActions></Empty>,
     },
   },
   table: {
@@ -1461,7 +1623,7 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     preview: ({ Alert, AlertContent, AlertTitle, AlertDescription }) => <Alert variant="success" className="w-full"><AlertContent><AlertTitle>Changes saved</AlertTitle><AlertDescription>Your settings were updated successfully.</AlertDescription></AlertContent></Alert>,
     examples: {
       "alert-variants": ({ Alert, AlertContent, AlertTitle, AlertDescription }) => <div className="flex w-full flex-col gap-2"><Alert variant="success"><AlertContent><AlertTitle>Changes saved</AlertTitle><AlertDescription>Your settings were updated successfully.</AlertDescription></AlertContent></Alert><Alert variant="warning"><AlertContent><AlertTitle>Storage almost full</AlertTitle><AlertDescription>You are using 90% of your storage.</AlertDescription></AlertContent></Alert><Alert variant="destructive"><AlertContent><AlertTitle>Could not publish</AlertTitle><AlertDescription>Check your connection and try again.</AlertDescription></AlertContent></Alert></div>,
-      "alert-composed": ({ Alert, AlertContent, AlertTitle, AlertDescription }) => <Alert variant="info" className="w-full"><span aria-hidden="true">ⓘ</span><AlertContent><AlertTitle>New version available</AlertTitle><AlertDescription>Update to get the latest improvements.</AlertDescription></AlertContent></Alert>,
+      "alert-composed": ({ Alert, AlertContent, AlertTitle, AlertDescription }) => <Alert variant="info" className="w-full">{strokeIcon(controlPaths.info)}<AlertContent><AlertTitle>New version available</AlertTitle><AlertDescription>Update to get the latest improvements.</AlertDescription></AlertContent></Alert>,
     },
   },
   "page-header": {
@@ -1513,21 +1675,21 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     },
   },
   "data-toolbar": {
-    preview: ui => <DataToolbarTableDemo ui={ui} />,
+    preview: ui => <DataToolbarTableDemo ui={ui} label="Projects preview" />,
     examples: {
       "data-toolbar-table": ui => <DataToolbarTableDemo ui={ui} />,
       "data-toolbar-filters": ui => <DataToolbarFiltersDemo ui={ui} />,
     },
   },
   "bulk-actions-bar": {
-    preview: ui => <BulkActionsTableDemo ui={ui} />,
+    preview: ui => <BulkActionsTableDemo ui={ui} label="Invoices preview" />,
     examples: {
       "bulk-actions-bar-table": ui => <BulkActionsTableDemo ui={ui} />,
       "bulk-actions-bar-label": ui => <BulkActionsLabelDemo ui={ui} />,
     },
   },
   "comparison-table": {
-    preview: ({ ComparisonTable }) => <ComparisonTable caption="Compare plans" highlight="pro" columns={planColumns} groups={planGroups} />,
+    preview: ({ ComparisonTable }) => <ComparisonTable caption="Plan comparison" highlight="pro" columns={planColumns} groups={planGroups} />,
     examples: {
       "comparison-table-plans": ({ ComparisonTable }) => <ComparisonTable caption="Compare plans" highlight="pro" columns={planColumns} groups={planGroups} />,
       "comparison-table-simple": ({ ComparisonTable }) => <ComparisonTable caption="Storage options" dimensionLabel="Capability" columns={[{ key: "standard", label: "Standard" }, { key: "archive", label: "Archive" }]} rows={[{ label: "Retrieval", values: { standard: "Instant", archive: "Within 12 hours" } }, { label: "Price per GB", values: { standard: "$0.023", archive: "$0.004" } }, { label: "Versioning", values: { standard: true, archive: false } }]} />,
@@ -1564,29 +1726,69 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     },
   },
   "page-navigation": {
-    preview: ui => <PageNavigationDemo ui={ui} />,
+    preview: ui => <PageNavigationDemo ui={ui} label="Article sections preview" />,
     examples: {
       "page-navigation-article": ui => <PageNavigationDemo ui={ui} />,
     },
   },
   stepper: {
-    preview: ui => <StepperFlowDemo ui={ui} />,
+    preview: ui => <StepperFlowDemo ui={ui} label="Checkout progress preview" />,
     examples: {
       "stepper-flow": ui => <StepperFlowDemo ui={ui} />,
       "stepper-vertical": ui => <StepperVerticalDemo ui={ui} />,
     },
   },
   "split-layout": {
-    preview: ui => <SplitLayoutDetailsDemo ui={ui} />,
+    preview: ui => <SplitLayoutDetailsDemo ui={ui} label="Invoice details preview" />,
     examples: {
       "split-layout-details": ui => <SplitLayoutDetailsDemo ui={ui} />,
       "split-layout-start": ui => <SplitLayoutStartDemo ui={ui} />,
     },
   },
+  "number-input": {
+    preview: renderNumberInput,
+    examples: { "number-input-basic": renderNumberInput },
+  },
+  "tag-input": {
+    preview: renderTagInput,
+    examples: { "tag-input-basic": renderTagInput },
+  },
+  "async-combobox": {
+    preview: renderAsyncCombobox,
+    examples: { "async-combobox-basic": renderAsyncCombobox },
+  },
+  "listbox": {
+    preview: renderListbox,
+    examples: { "listbox-basic": renderListbox },
+  },
+  "autocomplete": {
+    preview: renderAutocomplete,
+    examples: { "autocomplete-basic": renderAutocomplete },
+  },
+  "meter": {
+    preview: renderMeter,
+    examples: { "meter-basic": renderMeter },
+  },
+  "preview-card": {
+    preview: renderPreviewCard,
+    examples: { "preview-card-basic": renderPreviewCard },
+  },
+  "context-menu": {
+    preview: renderContextMenu,
+    examples: { "context-menu-basic": renderContextMenu },
+  },
+  "toolbar": {
+    preview: renderToolbar,
+    examples: { "toolbar-basic": renderToolbar },
+  },
+  "menubar": {
+    preview: renderMenubar,
+    examples: { "menubar-basic": renderMenubar },
+  },
   "password-input": {
-    preview: ({ PasswordInput }) => <label className="showcase-example-form">Password<PasswordInput autoComplete="current-password" placeholder="••••••••" /></label>,
+    preview: ({ PasswordInput }) => <div className="showcase-example-form">Password<PasswordInput aria-label="Password" autoComplete="current-password" placeholder="••••••••" /></div>,
     examples: {
-      "password-input-basic": ({ PasswordInput }) => <label className="showcase-example-form">Password<PasswordInput autoComplete="current-password" placeholder="••••••••" /></label>,
+      "password-input-basic": ({ PasswordInput }) => <div className="showcase-example-form">Password<PasswordInput aria-label="Password" autoComplete="current-password" placeholder="••••••••" /></div>,
     },
   },
   "search-input": {
@@ -1667,7 +1869,7 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     },
   },
   accordion: {
-    preview: ui => <AccordionList ui={ui} items={faq} defaultValue={["billing"]} />,
+    preview: ui => <AccordionList ui={ui} items={faq} preview defaultValue={["billing"]} />,
     examples: {
       "accordion-basic": ui => <AccordionList ui={ui} items={faq} defaultValue={["billing"]} />,
       "accordion-multiple": ui => <AccordionList ui={ui} items={settingsSections} multiple defaultValue={["profile", "notifications"]} />,
@@ -1682,7 +1884,7 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     },
   },
   calendar: {
-    preview: ui => <CalendarSingle ui={ui} />,
+    preview: ui => <CalendarSingle ui={ui} label="Calendar months preview" />,
     examples: {
       "calendar-single": ui => <CalendarSingle ui={ui} />,
       "calendar-range": ui => <CalendarRange ui={ui} />,
@@ -1721,7 +1923,7 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
   },
 
   "scroll-area": {
-    preview: ({ ScrollArea }) => <ScrollArea className="h-72 w-48 rounded-lg border border-border" aria-label="Tags"><div className="p-4"><p className="mb-2 text-sm font-medium text-foreground">Tags</p>{scrollTags.map(tag => <div key={tag} className="border-b border-border py-2 text-sm text-foreground">{tag}</div>)}</div></ScrollArea>,
+    preview: ({ ScrollArea }) => <ScrollArea className="h-72 w-48 rounded-lg border border-border" aria-label="Tags preview"><div className="p-4"><p className="mb-2 text-sm font-medium text-foreground">Tags</p>{scrollTags.map(tag => <div key={tag} className="border-b border-border py-2 text-sm text-foreground">{tag}</div>)}</div></ScrollArea>,
     examples: {
       "scroll-area-list": ({ ScrollArea }) => <ScrollArea className="h-72 w-48 rounded-lg border border-border" aria-label="Tags"><div className="p-4"><p className="mb-2 text-sm font-medium text-foreground">Tags</p>{scrollTags.map(tag => <div key={tag} className="border-b border-border py-2 text-sm text-foreground">{tag}</div>)}</div></ScrollArea>,
       "scroll-area-horizontal": ({ ScrollArea }) => <ScrollArea orientation="horizontal" className="w-full max-w-md rounded-lg border border-border" aria-label="Covers"><div className="flex gap-3 p-4">{scrollCovers.map(cover => <figure key={cover} className="shrink-0"><div className="h-32 w-40 rounded-md bg-muted" /><figcaption className="pt-2 text-xs text-muted-foreground">{cover}</figcaption></figure>)}</div></ScrollArea>,
@@ -1745,18 +1947,18 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     },
   },
   toggle: {
-    preview: ({ Toggle }) => <div className="showcase-button-row"><Toggle aria-label="Bold"><strong>B</strong></Toggle><Toggle aria-label="Italic" defaultPressed><em>I</em></Toggle><Toggle aria-label="Underline"><u>U</u></Toggle></div>,
+    preview: ({ Toggle }) => <div className="showcase-button-row"><Toggle aria-label="Bold">{boldIcon}</Toggle><Toggle aria-label="Italic" defaultPressed>{italicIcon}</Toggle><Toggle aria-label="Underline">{underlineIcon}</Toggle></div>,
     examples: {
-      "toggle-basic": ({ Toggle }) => <div className="showcase-button-row"><Toggle aria-label="Bold"><strong>B</strong></Toggle><Toggle aria-label="Italic" defaultPressed><em>I</em></Toggle><Toggle aria-label="Underline"><u>U</u></Toggle></div>,
+      "toggle-basic": ({ Toggle }) => <div className="showcase-button-row"><Toggle aria-label="Bold">{boldIcon}</Toggle><Toggle aria-label="Italic" defaultPressed>{italicIcon}</Toggle><Toggle aria-label="Underline">{underlineIcon}</Toggle></div>,
       "toggle-outline": ({ Toggle }) => <Toggle variant="outline" defaultPressed>{starIcon}Starred</Toggle>,
-      "toggle-sizes": ({ Toggle }) => <div className="showcase-button-row items-center"><Toggle size="sm" aria-label="Bold, small"><strong>B</strong></Toggle><Toggle aria-label="Bold, default"><strong>B</strong></Toggle><Toggle size="lg" aria-label="Bold, large"><strong>B</strong></Toggle><Toggle aria-label="Bold, disabled" disabled><strong>B</strong></Toggle></div>,
+      "toggle-sizes": ({ Toggle }) => <div className="showcase-button-row items-center"><Toggle size="sm" aria-label="Bold, small">{boldIcon}</Toggle><Toggle aria-label="Bold, default">{boldIcon}</Toggle><Toggle size="lg" aria-label="Bold, large">{boldIcon}</Toggle><Toggle aria-label="Bold, disabled" disabled>{boldIcon}</Toggle></div>,
     },
   },
   "toggle-group": {
-    preview: ({ ToggleGroup, ToggleGroupItem }) => <ToggleGroup aria-label="Text alignment" defaultValue={["left"]}>{alignments.map(([value, label, d]) => <ToggleGroupItem key={value} value={value} aria-label={label}>{alignIcon(d)}</ToggleGroupItem>)}</ToggleGroup>,
+    preview: ({ ToggleGroup, ToggleGroupItem }) => <ToggleGroup aria-label="Text alignment" defaultValue={["left"]}>{alignments.map(([value, label, d]) => <ToggleGroupItem key={value} value={value} aria-label={label}>{strokeIcon(d)}</ToggleGroupItem>)}</ToggleGroup>,
     examples: {
-      "toggle-group-single": ({ ToggleGroup, ToggleGroupItem }) => <ToggleGroup aria-label="Text alignment" defaultValue={["left"]}>{alignments.map(([value, label, d]) => <ToggleGroupItem key={value} value={value} aria-label={label}>{alignIcon(d)}</ToggleGroupItem>)}</ToggleGroup>,
-      "toggle-group-multiple": ({ ToggleGroup, ToggleGroupItem }) => <ToggleGroup multiple aria-label="Formatting" defaultValue={["bold"]}><ToggleGroupItem value="bold" aria-label="Bold"><strong>B</strong></ToggleGroupItem><ToggleGroupItem value="italic" aria-label="Italic"><em>I</em></ToggleGroupItem><ToggleGroupItem value="underline" aria-label="Underline"><u>U</u></ToggleGroupItem></ToggleGroup>,
+      "toggle-group-single": ({ ToggleGroup, ToggleGroupItem }) => <ToggleGroup aria-label="Text alignment" defaultValue={["left"]}>{alignments.map(([value, label, d]) => <ToggleGroupItem key={value} value={value} aria-label={label}>{strokeIcon(d)}</ToggleGroupItem>)}</ToggleGroup>,
+      "toggle-group-multiple": ({ ToggleGroup, ToggleGroupItem }) => <ToggleGroup multiple aria-label="Formatting" defaultValue={["bold"]}><ToggleGroupItem value="bold" aria-label="Bold">{boldIcon}</ToggleGroupItem><ToggleGroupItem value="italic" aria-label="Italic">{italicIcon}</ToggleGroupItem><ToggleGroupItem value="underline" aria-label="Underline">{underlineIcon}</ToggleGroupItem></ToggleGroup>,
       "toggle-group-outline": ({ ToggleGroup, ToggleGroupItem }) => <ToggleGroup variant="outline" aria-label="View" defaultValue={["list"]}><ToggleGroupItem value="list">List</ToggleGroupItem><ToggleGroupItem value="board">Board</ToggleGroupItem><ToggleGroupItem value="calendar">Calendar</ToggleGroupItem></ToggleGroup>,
       "toggle-group-vertical": ({ ToggleGroup, ToggleGroupItem }) => <ToggleGroup orientation="vertical" aria-label="Density" defaultValue={["comfortable"]}><ToggleGroupItem value="comfortable">Comfortable</ToggleGroupItem><ToggleGroupItem value="compact">Compact</ToggleGroupItem></ToggleGroup>,
     },
@@ -1779,7 +1981,7 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
   },
 
   "navigation-menu": {
-    preview: ui => <NavMenuBasic ui={ui} />,
+    preview: ui => <NavMenuBasic ui={ui} label="Products preview" />,
     examples: {
       "navigation-menu-basic": ui => <NavMenuBasic ui={ui} />,
       "navigation-menu-links": ({ NavigationMenu, NavigationMenuList, NavigationMenuItem, NavigationMenuLink, navigationMenuTriggerClass }) => <NavigationMenu aria-label="Account"><NavigationMenuList>{["Overview", "Projects", "Settings"].map(page => <NavigationMenuItem key={page}><NavigationMenuLink href="#" onClick={preventNav} active={page === "Projects"} className={navigationMenuTriggerClass}>{page}</NavigationMenuLink></NavigationMenuItem>)}</NavigationMenuList></NavigationMenu>,
@@ -1826,7 +2028,7 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     preview: ({ Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, Button }) => <Dialog><DialogTrigger render={<Button>Edit profile</Button>} /><DialogContent><DialogHeader><DialogTitle>Edit profile</DialogTitle><DialogDescription>Change your display name. It is saved when you confirm.</DialogDescription></DialogHeader><DialogFooter><DialogClose render={<Button variant="outline">Cancel</Button>} /><DialogClose render={<Button>Save changes</Button>} /></DialogFooter></DialogContent></Dialog>,
     examples: {
       "dialog-basic": ({ Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, Button }) => <Dialog><DialogTrigger render={<Button>Edit profile</Button>} /><DialogContent><DialogHeader><DialogTitle>Edit profile</DialogTitle><DialogDescription>Change your display name. It is saved when you confirm.</DialogDescription></DialogHeader><DialogFooter><DialogClose render={<Button variant="outline">Cancel</Button>} /><DialogClose render={<Button>Save changes</Button>} /></DialogFooter></DialogContent></Dialog>,
-      "dialog-select": ({ Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, Button, Select, SelectTrigger, SelectValue, SelectContent, SelectItem }) => <Dialog><DialogTrigger render={<Button>Move project</Button>} /><DialogContent><DialogHeader><DialogTitle>Move project</DialogTitle><DialogDescription>Choose the destination workspace.</DialogDescription></DialogHeader><div className="mt-4"><Select defaultValue="acme"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="acme">Acme Studio</SelectItem><SelectItem value="labs">Labs</SelectItem><SelectItem value="personal">Personal</SelectItem></SelectContent></Select></div><DialogFooter><DialogClose render={<Button variant="outline">Cancel</Button>} /><DialogClose render={<Button>Move</Button>} /></DialogFooter></DialogContent></Dialog>,
+      "dialog-select": ({ Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, Button, Select, SelectTrigger, SelectValue, SelectContent, SelectItem }) => <Dialog><DialogTrigger render={<Button>Move project</Button>} /><DialogContent><DialogHeader><DialogTitle>Move project</DialogTitle><DialogDescription>Choose the destination workspace.</DialogDescription></DialogHeader><div className="mt-4"><Select defaultValue="acme"><SelectTrigger aria-label="Workspace"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="acme">Acme Studio</SelectItem><SelectItem value="labs">Labs</SelectItem><SelectItem value="personal">Personal</SelectItem></SelectContent></Select></div><DialogFooter><DialogClose render={<Button variant="outline">Cancel</Button>} /><DialogClose render={<Button>Move</Button>} /></DialogFooter></DialogContent></Dialog>,
       "dialog-lg": ({ Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, Button }) => <Dialog><DialogTrigger render={<Button variant="outline">View terms</Button>} /><DialogContent size="lg"><DialogHeader><DialogTitle>Platform terms of service and privacy policy</DialogTitle><DialogDescription>A long title that wraps without running under the X. Wide panel (size=&quot;lg&quot;) for long content.</DialogDescription></DialogHeader><div className="mt-4 max-h-64 overflow-y-auto text-sm text-muted-foreground"><p>By continuing you agree to the processing of your data under the current policy. You can withdraw consent at any time from your account settings.</p><p className="mt-3">The service is provided "as is", without implied warranties. Read the full version before accepting.</p></div><DialogFooter><DialogClose render={<Button variant="outline">Cancel</Button>} /><DialogClose render={<Button>Accept</Button>} /></DialogFooter></DialogContent></Dialog>,
       "dialog-persistent": ({ Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, Button }) => <Dialog dismissible={false}><DialogTrigger render={<Button variant="outline">Set up workspace</Button>} /><DialogContent showClose={false}><DialogHeader><DialogTitle>Finish the setup</DialogTitle><DialogDescription>With dismissible=&quot;false&quot; outside clicks and Escape do not close it; you have to choose an action.</DialogDescription></DialogHeader><DialogFooter><DialogClose render={<Button variant="outline">Not now</Button>} /><DialogClose render={<Button>Continue</Button>} /></DialogFooter></DialogContent></Dialog>,
     },
@@ -1840,19 +2042,48 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
   "dropdown-menu": {
     preview: ({ DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, Button }) => <DropdownMenu><DropdownMenuTrigger render={<Button variant="outline">Options</Button>} /><DropdownMenuContent><DropdownMenuLabel>Project</DropdownMenuLabel><DropdownMenuItem>Edit</DropdownMenuItem><DropdownMenuItem>Duplicate</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem>Delete</DropdownMenuItem></DropdownMenuContent></DropdownMenu>,
     examples: {
+      "dropdown-menu-filter": ({ DropdownMenuFilterProvider, DropdownMenu, DropdownMenuTrigger, Button, DropdownMenuContent, DropdownMenuInput, DropdownMenuEmpty, DropdownMenuList, DropdownMenuItem }) => (
+        <DropdownMenuFilterProvider autoHighlight>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>Page actions</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuInput aria-label="Filter actions" placeholder="Find an action" />
+              <DropdownMenuEmpty>No actions found</DropdownMenuEmpty>
+              <DropdownMenuList>
+                <DropdownMenuItem onClick={() => window.print()}>Print</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => window.scrollTo(0, 0)}>Scroll to top</DropdownMenuItem>
+              </DropdownMenuList>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </DropdownMenuFilterProvider>
+      ),
       "dropdown-menu-basic": ({ DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, Button }) => <DropdownMenu><DropdownMenuTrigger render={<Button variant="outline">Options</Button>} /><DropdownMenuContent><DropdownMenuLabel>Project</DropdownMenuLabel><DropdownMenuItem>Edit</DropdownMenuItem><DropdownMenuItem>Duplicate</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem>Delete</DropdownMenuItem></DropdownMenuContent></DropdownMenu>,
-      "dropdown-menu-table": ({ DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, Button, Table, TableBody, TableRow, TableCell }) => <Table containerProps={{ className: "max-w-md" }}><TableBody>{["Redesign 2026", "Mobile app"].map(name => <TableRow key={name}><TableCell>{name}</TableCell><TableCell className="text-end"><DropdownMenu><DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={"Actions for " + name}><span aria-hidden="true">⋯</span></Button>} /><DropdownMenuContent align="end"><DropdownMenuItem>Open</DropdownMenuItem><DropdownMenuItem>Rename</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem>Archive</DropdownMenuItem></DropdownMenuContent></DropdownMenu></TableCell></TableRow>)}</TableBody></Table>,
+      "dropdown-menu-table": ({ DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, Button, Table, TableBody, TableRow, TableCell }) => <Table containerProps={{ className: "max-w-md" }}><TableBody>{["Redesign 2026", "Mobile app"].map(name => <TableRow key={name}><TableCell>{name}</TableCell><TableCell className="text-end"><DropdownMenu><DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={"Actions for " + name}>{moreIcon}</Button>} /><DropdownMenuContent align="end"><DropdownMenuItem>Open</DropdownMenuItem><DropdownMenuItem>Rename</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem>Archive</DropdownMenuItem></DropdownMenuContent></DropdownMenu></TableCell></TableRow>)}</TableBody></Table>,
     },
   },
   select: {
-    preview: ({ Select, SelectTrigger, SelectValue, SelectContent, SelectItem }) => <Select defaultValue="acme"><SelectTrigger className="w-56"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="acme">Acme Studio</SelectItem><SelectItem value="labs">Labs</SelectItem><SelectItem value="personal">Personal</SelectItem></SelectContent></Select>,
+    preview: ({ Select, SelectTrigger, SelectValue, SelectContent, SelectItem }) => <Select defaultValue="acme"><SelectTrigger aria-label="Workspace" className="w-56"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="acme">Acme Studio</SelectItem><SelectItem value="labs">Labs</SelectItem><SelectItem value="personal">Personal</SelectItem></SelectContent></Select>,
     examples: {
-      "select-basic": ({ Select, SelectTrigger, SelectValue, SelectContent, SelectItem }) => <Select defaultValue="acme"><SelectTrigger className="w-56"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="acme">Acme Studio</SelectItem><SelectItem value="labs">Labs</SelectItem><SelectItem value="personal">Personal</SelectItem></SelectContent></Select>,
-      "select-groups": ({ Select, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectGroup, SelectGroupLabel, SelectSeparator }) => <Select defaultValue="react"><SelectTrigger className="w-56"><SelectValue placeholder="Choose a framework" /></SelectTrigger><SelectContent><SelectGroup><SelectGroupLabel>Frontend</SelectGroupLabel><SelectItem value="react">React</SelectItem><SelectItem value="vue">Vue</SelectItem></SelectGroup><SelectSeparator /><SelectGroup><SelectGroupLabel>Meta-frameworks</SelectGroupLabel><SelectItem value="next">Next.js</SelectItem></SelectGroup></SelectContent></Select>,
+      "select-filter": ({ SelectFilterProvider, Select, SelectTrigger, SelectValue, SelectContent, SelectInput, SelectEmpty, SelectList, SelectItem }) => (
+        <SelectFilterProvider autoHighlight>
+          <Select defaultValue="Berlin">
+            <SelectTrigger className="w-56" aria-label="City"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectInput aria-label="Filter cities" placeholder="Find a city" />
+              <SelectEmpty>No cities found</SelectEmpty>
+              <SelectList aria-label="Cities">
+                {["Berlin", "Boston", "London"].map(city => <SelectItem value={city} key={city}>{city}</SelectItem>)}
+              </SelectList>
+            </SelectContent>
+          </Select>
+        </SelectFilterProvider>
+      ),
+      "select-basic": ({ Select, SelectTrigger, SelectValue, SelectContent, SelectItem }) => <Select defaultValue="acme"><SelectTrigger aria-label="Workspace" className="w-56"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="acme">Acme Studio</SelectItem><SelectItem value="labs">Labs</SelectItem><SelectItem value="personal">Personal</SelectItem></SelectContent></Select>,
+      "select-groups": ({ Select, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectGroup, SelectGroupLabel, SelectSeparator }) => <Select defaultValue="react"><SelectTrigger aria-label="Framework" className="w-56"><SelectValue placeholder="Choose a framework" /></SelectTrigger><SelectContent><SelectGroup><SelectGroupLabel>Frontend</SelectGroupLabel><SelectItem value="react">React</SelectItem><SelectItem value="vue">Vue</SelectItem></SelectGroup><SelectSeparator /><SelectGroup><SelectGroupLabel>Meta-frameworks</SelectGroupLabel><SelectItem value="next">Next.js</SelectItem></SelectGroup></SelectContent></Select>,
     },
   },
   toast: {
-    preview: ui => <ToastExample ui={ui} />,
+    preview: ui => <ToastExample ui={ui} label="Notifications preview" />,
     examples: {
       "toast-basic": ui => <ToastExample ui={ui} />,
     },

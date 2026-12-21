@@ -14,7 +14,7 @@ export function PaginationItem(props: ComponentProps<"li">) {
 
 // Shared with router links: <NextLink className={paginationLinkClass} aria-current={…} …>. Matches Button's
 // ghost look; the current page gets the outline look, and targets grow to 44px on touch screens.
-export const paginationLinkClass = "inline-flex min-h-9 min-w-9 items-center justify-center gap-1 rounded-lg border border-transparent px-2.5 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:border-ring focus-visible:outline-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11 aria-[current=page]:border-input aria-[current=page]:bg-background aria-disabled:pointer-events-none aria-disabled:opacity-50"
+export const paginationLinkClass = "inline-flex min-h-9 min-w-9 items-center justify-center gap-1 rounded-lg border border-transparent px-2.5 text-sm font-medium text-foreground hover:bg-muted focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50 pointer-coarse:min-h-11 pointer-coarse:min-w-11 aria-[current=page]:border-input aria-[current=page]:bg-background aria-disabled:pointer-events-none aria-disabled:opacity-50"
 
 export function PaginationLink({ className, isActive, ...props }: ComponentProps<"a"> & { isActive?: boolean }) {
   return <a aria-current={isActive ? "page" : undefined} className={cn(paginationLinkClass, className)} {...props} />

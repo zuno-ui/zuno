@@ -4,7 +4,7 @@ Zuno UI is in alpha. The [component inventory](compatibility.json) tracks what s
 
 ## Available today
 
-- [Browse 78 components](https://zunoui.dev/components) with examples and accessibility notes.
+- [Browse 88 components](https://zunoui.dev/components) with examples and accessibility notes.
 - [Create a theme](https://zunoui.dev/create) and export the CSS for both light and dark mode.
 - [Review component changes](https://zunoui.dev/docs#updates) before updating local files.
 
@@ -12,7 +12,7 @@ Zuno UI is in alpha. The [component inventory](compatibility.json) tracks what s
 
 | Area | Work |
 | --- | --- |
-| Data entry | Number input, tag input, async combobox and file upload |
+| Data entry | File upload |
 | Editing and display | Inline edit and an installable code block |
 | Integrations | React Hook Form and Sonner |
 | Blocks | Define and publish the first set of installable multi-component layouts |

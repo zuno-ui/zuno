@@ -25,7 +25,7 @@ export function Slider({ className, thumbLabels, children, locale = "en-US", ...
               key={index}
               index={index}
               aria-label={thumbLabels?.[index]}
-              className="size-5 rounded-full border-2 border-primary bg-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+              className="size-5 rounded-full border-2 border-primary bg-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-0 has-[:focus-visible]:outline-ring/50"
             />
           ))}
         </BaseSlider.Track>

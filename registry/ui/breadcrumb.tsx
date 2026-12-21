@@ -13,7 +13,7 @@ export function BreadcrumbItem({ className, ...props }: ComponentProps<"li">) {
 }
 
 // Shared with router links: <NextLink className={breadcrumbLinkClass} …>. Long labels truncate; pass title for the full text.
-export const breadcrumbLinkClass = "max-w-[20ch] truncate rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+export const breadcrumbLinkClass = "max-w-[20ch] truncate rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50"
 
 export function BreadcrumbLink({ className, ...props }: ComponentProps<"a">) {
   return <a className={cn(breadcrumbLinkClass, className)} {...props} />

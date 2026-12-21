@@ -4,6 +4,7 @@ import { type ComponentProps, type ReactNode } from "react"
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete"
 import { Dialog as BaseDialog } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
+import { usePortalFocus } from "./portal-focus"
 
 // A filterable list of actions built on Base UI Autocomplete, rendered inline and always open:
 // typing filters the items, the first match stays highlighted, and Enter runs it (the item's onClick).
@@ -68,9 +69,10 @@ type CommandDialogProps = BaseDialog.Root.Props & { title?: string; className?: 
 // The palette in a modal near the top of the screen. The title is announced but hidden; the input
 // takes focus on open and Escape closes it. Open it from a button and a shortcut such as ⌘K.
 export function CommandDialog({ title = "Command palette", className, children, ...props }: CommandDialogProps) {
+  const portalRef = usePortalFocus(true)
   return (
     <BaseDialog.Root {...props}>
-      <BaseDialog.Portal>
+      <BaseDialog.Portal ref={portalRef}>
         <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-black/50 transition-opacity duration-(--zuno-duration-normal) ease-(--zuno-ease-out) data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none" />
         <BaseDialog.Popup
           className={cn(

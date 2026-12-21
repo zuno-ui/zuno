@@ -47,7 +47,7 @@ export function Stepper({ steps, current, onStepChange, canVisit, orientation = 
             >
               {visitable
                 ? <button type="button" onClick={() => onStepChange(step.id)} className="flex flex-col rounded-sm text-start hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{content}</button>
-                : <span aria-current={state === "current" ? "step" : undefined} className={cn("flex flex-col", state === "upcoming" && "opacity-70")}>{content}</span>}
+                : <span aria-current={state === "current" ? "step" : undefined} className="flex flex-col">{content}</span>}
             </li>
           )
         })}

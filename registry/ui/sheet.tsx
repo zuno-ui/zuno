@@ -4,6 +4,7 @@ import { createContext, useContext, type ComponentProps } from "react"
 import { Drawer as BaseDrawer } from "@base-ui/react/drawer"
 import { closeIcon, drawerBackdrop, drawerClose } from "@/components/ui/drawer"
 import { cn } from "@/lib/utils"
+import { usePortalFocus } from "./portal-focus"
 
 type Side = "top" | "right" | "bottom" | "left"
 const SheetContext = createContext<Side>("right")
@@ -32,13 +33,14 @@ type SheetContentProps = Omit<BaseDrawer.Popup.Props, "className"> & { className
 
 export function SheetContent({ className, children, showClose = true, ...props }: SheetContentProps) {
   const side = useContext(SheetContext)
+  const portalRef = usePortalFocus(true)
   return (
-    <BaseDrawer.Portal>
+    <BaseDrawer.Portal ref={portalRef}>
       <BaseDrawer.Backdrop className={drawerBackdrop} />
       <BaseDrawer.Viewport className="fixed inset-0 z-50 overflow-hidden">
         <BaseDrawer.Popup
           className={cn(
-            "fixed flex flex-col border-border bg-popover text-popover-foreground shadow-xl outline-none transition-transform duration-(--zuno-duration-normal) ease-(--zuno-ease-out) data-[swiping]:duration-0",
+            "fixed flex flex-col border-border bg-popover text-popover-foreground shadow-xl outline-none transition-transform duration-[calc(var(--zuno-duration-normal)*var(--drawer-swipe-strength,1))] motion-reduce:transition-none ease-(--zuno-ease-out) data-[swiping]:duration-0",
             sides[side],
             className
           )}

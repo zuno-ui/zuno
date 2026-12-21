@@ -3,6 +3,7 @@
 import { type ComponentProps } from "react"
 import { Popover as BasePopover } from "@base-ui/react/popover"
 import { cn } from "@/lib/utils"
+import { usePortalFocus } from "./portal-focus"
 
 export const Popover = BasePopover.Root
 export const PopoverTrigger = BasePopover.Trigger
@@ -18,8 +19,9 @@ export function PopoverContent({
   children,
   ...props
 }: BasePopover.Popup.Props & { sideOffset?: number; side?: BasePopover.Positioner.Props["side"]; align?: BasePopover.Positioner.Props["align"] }) {
+  const portalRef = usePortalFocus()
   return (
-    <BasePopover.Portal>
+    <BasePopover.Portal ref={portalRef}>
       <BasePopover.Positioner sideOffset={sideOffset} side={side} align={align} collisionPadding={8} className="z-50">
         <BasePopover.Popup
           className={cn(

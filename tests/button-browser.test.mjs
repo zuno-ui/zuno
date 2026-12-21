@@ -36,6 +36,7 @@ for (const react of ["18.2.0", "19.2.8"]) {
     for (const name of ["button", "popover", "tooltip"]) {
       await copyFile(`registry/ui/${name}.tsx`, join(root, `src/${name}.tsx`))
     }
+    await copyFile("registry/ui/portal-focus.ts", join(root, "src/portal-focus.ts"))
     for (const file of ["zuno.css", "zuno-tokens.css"]) {
       await copyFile(join("registry/styles", file), join(root, "src", file))
     }

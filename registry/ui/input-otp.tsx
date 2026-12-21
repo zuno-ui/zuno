@@ -22,11 +22,11 @@ export function InputOTP({ className, groups, invalid, describedBy, ...props }: 
   const sizes = groups ?? [length]
   let index = 0
   return (
-    <BaseOTPField.Root className={cn("flex items-center gap-2", className)} {...props}>
+    <BaseOTPField.Root className={cn("flex min-w-0 items-center gap-2", className)} {...props}>
       {sizes.map((size, group) => (
         <Fragment key={group}>
           {group > 0 && <span aria-hidden="true" className="h-0.5 w-3 rounded-full bg-border" />}
-          <div className="flex gap-2">
+          <div className="flex min-w-0 gap-2">
             {Array.from({ length: size }, () => {
               const position = ++index
               return (
@@ -35,7 +35,11 @@ export function InputOTP({ className, groups, invalid, describedBy, ...props }: 
                   aria-label={`Character ${position} of ${length}`}
                   aria-invalid={invalid || undefined}
                   aria-describedby={describedBy}
-                  className="size-11 rounded-lg border border-input bg-background text-center text-lg font-medium text-foreground tabular-nums transition-colors duration-(--zuno-duration-fast) focus-visible:border-ring focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:outline-destructive motion-reduce:transition-none"
+                  className={cn(
+                    "size-11 min-w-0 rounded-lg border border-input bg-[light-dark(transparent,var(--muted))] text-center text-lg font-medium text-foreground tabular-nums transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none",
+                    "focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50",
+                    "disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:outline-destructive"
+                  )}
                 />
               )
             })}

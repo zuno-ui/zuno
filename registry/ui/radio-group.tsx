@@ -14,7 +14,9 @@ export function RadioGroupItem({ className, ...props }: BaseRadio.Root.Props) {
   return (
     <BaseRadio.Root
       className={cn(
-        "flex size-5 shrink-0 items-center justify-center rounded-full border border-input bg-background transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[checked]:border-primary data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[invalid]:border-destructive",
+        "flex size-5 shrink-0 items-center justify-center rounded-full border border-input bg-background transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none",
+        "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50",
+        "data-[checked]:border-primary data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[invalid]:border-destructive",
         className
       )}
       {...props}

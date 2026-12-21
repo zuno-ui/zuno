@@ -23,9 +23,14 @@ type ComparisonTableProps = {
 // row headers, and groups are row-group headers. On narrow screens it scrolls with the
 // dimension column pinned, instead of squeezing the options into unreadable columns.
 export function ComparisonTable({ caption, columns, rows = [], groups, highlight, dimensionLabel = "Feature", includedLabel = "Included", excludedLabel = "Not included", density, className }: ComparisonTableProps) {
-  const captionId = useId()
+  const tableId = useId()
+  const captionId = tableId + "-caption"
+  const dimensionId = tableId + "-dimension"
+  const columnId = (index: number) => tableId + "-column-" + index
+  const groupId = (group: number) => tableId + "-group-" + group
+  const rowId = (group: number, row: number) => tableId + "-row-" + group + "-" + row
   const sections = groups ?? [{ label: null, rows }]
-  const pinned = "sticky start-0 z-10 bg-background"
+  const pinned = "sticky start-0 z-10 min-w-32 bg-background whitespace-normal wrap-anywhere sm:min-w-40"
   const marked = (key: string) => key === highlight && "bg-muted/50"
   function value(content: ReactNode) {
     if (typeof content !== "boolean") return content
@@ -38,12 +43,12 @@ export function ComparisonTable({ caption, columns, rows = [], groups, highlight
   }
   return (
     <Table density={density} className={className} containerProps={{ role: "region", "aria-labelledby": captionId, tabIndex: 0 }}>
-      <TableCaption id={captionId}>{caption}</TableCaption>
+      <TableCaption id={captionId}><div className="sticky inset-x-3 inline-block">{caption}</div></TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead scope="col" className={cn(pinned, "min-w-40 align-bottom")}>{dimensionLabel}</TableHead>
-          {columns.map(column => (
-            <TableHead key={column.key} scope="col" className={cn("min-w-28 align-bottom whitespace-normal text-foreground", marked(column.key))}>
+          <TableHead id={dimensionId} scope="col" className={cn(pinned, "align-bottom")}>{dimensionLabel}</TableHead>
+          {columns.map((column, index) => (
+            <TableHead id={columnId(index)} key={column.key} scope="col" className={cn("min-w-28 align-bottom whitespace-normal text-foreground", marked(column.key))}>
               {column.label}
               {column.description && <span className="block text-xs font-normal text-muted-foreground">{column.description}</span>}
             </TableHead>
@@ -54,16 +59,23 @@ export function ComparisonTable({ caption, columns, rows = [], groups, highlight
         <TableBody key={index}>
           {section.label && (
             <TableRow className="hover:bg-transparent">
-              <TableHead scope="rowgroup" colSpan={columns.length + 1} className="bg-muted/40 text-xs font-semibold text-foreground"><span className="sticky start-3">{section.label}</span></TableHead>
+              <TableHead id={groupId(index)} scope="rowgroup" colSpan={columns.length + 1} className="bg-muted/40 text-xs font-semibold text-foreground"><span className="sticky start-3">{section.label}</span></TableHead>
             </TableRow>
           )}
           {section.rows.map((row, rowIndex) => (
             <TableRow key={rowIndex} className="hover:bg-transparent">
-              <TableHead scope="row" className={cn(pinned, "min-w-40 font-normal whitespace-normal text-foreground")}>
+              <TableHead id={rowId(index, rowIndex)} headers={dimensionId} scope="row" className={cn(pinned, "font-normal text-foreground")}>
                 {row.label}
                 {row.description && <span className="block text-xs text-muted-foreground">{row.description}</span>}
               </TableHead>
-              {columns.map(column => <TableCell key={column.key} className={cn(marked(column.key))}>{value(row.values[column.key])}</TableCell>)}
+              {columns.map((column, col) => {
+                const headers = [
+                  section.label && groupId(index),
+                  rowId(index, rowIndex),
+                  columnId(col),
+                ].filter(Boolean).join(" ")
+                return <TableCell key={column.key} headers={headers} className={cn(marked(column.key))}>{value(row.values[column.key])}</TableCell>
+              })}
             </TableRow>
           ))}
         </TableBody>

@@ -15,8 +15,10 @@ export function InputGroup({ className, ...props }: ComponentProps<"div">) {
     <div
       role="group"
       className={cn(
-        "flex min-h-11 w-full items-center rounded-lg border border-input bg-background text-foreground transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none",
-        "has-[:is(input,textarea):focus-visible]:border-ring has-[:is(input,textarea):focus-visible]:outline-2 has-[:is(input,textarea):focus-visible]:-outline-offset-1 has-[:is(input,textarea):focus-visible]:outline-ring",
+        "flex min-h-11 w-full items-center rounded-lg border border-input bg-[light-dark(transparent,var(--muted))] text-foreground shadow-xs",
+        "transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none",
+        "has-[:is(input,textarea):focus-visible:not([aria-invalid=true],[data-invalid])]:border-ring",
+        "has-[:is(input,textarea):focus-visible]:outline-2 has-[:is(input,textarea):focus-visible]:outline-offset-0 has-[:is(input,textarea):focus-visible:not([aria-invalid=true],[data-invalid])]:outline-ring/50",
         "has-[[aria-invalid=true],[data-invalid]]:border-destructive has-[[aria-invalid=true],[data-invalid]]:outline-destructive has-[:is(input,textarea):disabled]:opacity-50",
         "has-[>[data-align^=block]]:flex-col has-[>[data-align^=block]]:items-stretch",
         className

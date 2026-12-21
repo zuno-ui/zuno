@@ -44,7 +44,7 @@
       "name": "button",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -60,7 +60,7 @@
       "name": "field",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -76,7 +76,7 @@
       "name": "input",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -92,7 +92,7 @@
       "name": "textarea",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -636,6 +636,9 @@
           "path": "registry/components/password-input.tsx",
           "type": "registry:component"
         }
+      ],
+      "dependencies": [
+        "@base-ui/react@1.10.0"
       ]
     },
     {
@@ -698,7 +701,7 @@
       "name": "checkbox",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -714,7 +717,7 @@
       "name": "switch",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -730,7 +733,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -746,7 +749,7 @@
       "name": "alert-dialog",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -755,6 +758,10 @@
         {
           "path": "registry/ui/alert-dialog.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/portal-focus.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -762,7 +769,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -778,7 +785,7 @@
       "name": "dialog",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -787,6 +794,10 @@
         {
           "path": "registry/ui/dialog.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/portal-focus.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -794,7 +805,7 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -803,6 +814,10 @@
         {
           "path": "registry/ui/dropdown-menu.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/portal-focus.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -810,7 +825,7 @@
       "name": "select",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -819,6 +834,10 @@
         {
           "path": "registry/ui/select.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/portal-focus.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -826,7 +845,7 @@
       "name": "toast",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -842,7 +861,7 @@
       "name": "accordion",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -858,7 +877,7 @@
       "name": "collapsible",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -905,7 +924,7 @@
       "name": "combobox",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -914,6 +933,10 @@
         {
           "path": "registry/ui/combobox.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/combobox-focus.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -921,7 +944,7 @@
       "name": "command",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -930,6 +953,10 @@
         {
           "path": "registry/ui/command.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/portal-focus.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -937,7 +964,7 @@
       "name": "direction",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -953,7 +980,7 @@
       "name": "progress",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -969,7 +996,7 @@
       "name": "scroll-area",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -985,7 +1012,7 @@
       "name": "slider",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -1001,7 +1028,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -1017,7 +1044,7 @@
       "name": "input-otp",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -1033,7 +1060,7 @@
       "name": "input-group",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils",
@@ -1050,7 +1077,7 @@
       "name": "navigation-menu",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -1066,7 +1093,7 @@
       "name": "popover",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -1075,6 +1102,10 @@
         {
           "path": "registry/ui/popover.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/portal-focus.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1082,7 +1113,7 @@
       "name": "toggle",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -1098,7 +1129,7 @@
       "name": "toggle-group",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils",
@@ -1115,7 +1146,7 @@
       "name": "drawer",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -1124,6 +1155,10 @@
         {
           "path": "registry/ui/drawer.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/portal-focus.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1131,7 +1166,7 @@
       "name": "sheet",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils",
@@ -1141,6 +1176,10 @@
         {
           "path": "registry/ui/sheet.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/portal-focus.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1148,7 +1187,7 @@
       "name": "sidebar",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils",
@@ -1160,6 +1199,10 @@
         {
           "path": "registry/ui/sidebar.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/portal-focus.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1167,7 +1210,7 @@
       "name": "tooltip",
       "type": "registry:ui",
       "dependencies": [
-        "@base-ui/react@1.8.0"
+        "@base-ui/react@1.10.0"
       ],
       "registryDependencies": [
         "@zuno/utils"
@@ -1176,6 +1219,171 @@
         {
           "path": "registry/ui/tooltip.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react@1.10.0"
+      ],
+      "registryDependencies": [
+        "@zuno/utils",
+        "@zuno/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/context-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/portal-focus.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "preview-card",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react@1.10.0"
+      ],
+      "registryDependencies": [
+        "@zuno/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/preview-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "menubar",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react@1.10.0"
+      ],
+      "registryDependencies": [
+        "@zuno/utils",
+        "@zuno/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/menubar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "autocomplete",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react@1.10.0"
+      ],
+      "registryDependencies": [
+        "@zuno/utils",
+        "@zuno/input"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/autocomplete.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/combobox-focus.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "listbox",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react@1.10.0"
+      ],
+      "registryDependencies": [
+        "@zuno/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/listbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react@1.10.0"
+      ],
+      "registryDependencies": [
+        "@zuno/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/toolbar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "meter",
+      "type": "registry:ui",
+      "dependencies": [
+        "@base-ui/react@1.10.0"
+      ],
+      "registryDependencies": [
+        "@zuno/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/meter.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "number-input",
+      "type": "registry:component",
+      "dependencies": [
+        "@base-ui/react@1.10.0"
+      ],
+      "registryDependencies": [
+        "@zuno/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/components/number-input.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:component",
+      "registryDependencies": [
+        "@zuno/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/components/tag-input.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "async-combobox",
+      "type": "registry:component",
+      "registryDependencies": [
+        "@zuno/combobox"
+      ],
+      "files": [
+        {
+          "path": "registry/components/async-combobox.tsx",
+          "type": "registry:component"
         }
       ]
     }

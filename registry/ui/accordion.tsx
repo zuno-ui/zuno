@@ -24,7 +24,8 @@ export function AccordionTrigger({ className, children, headingLevel = 3, ...pro
     <BaseAccordion.Header render={createElement(`h${headingLevel}`)} className="flex">
       <BaseAccordion.Trigger
         className={cn(
-          "group flex flex-1 items-center justify-between gap-4 rounded-md py-4 text-start text-sm font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:no-underline",
+          "group flex flex-1 items-center justify-between gap-4 rounded-md py-4 text-start text-sm font-medium text-foreground hover:underline data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:no-underline",
+          "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50",
           className
         )}
         {...props}

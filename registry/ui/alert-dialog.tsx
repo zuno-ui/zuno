@@ -3,6 +3,7 @@
 import { type ComponentProps } from "react"
 import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog"
 import { cn } from "@/lib/utils"
+import { usePortalFocus } from "./portal-focus"
 
 // Like Dialog, but modal for destructive or irreversible actions: the backdrop never dismisses it
 // (Base UI forces this), and we also intercept Escape so the user must pick an explicit action.
@@ -25,8 +26,9 @@ export const AlertDialogTrigger = BaseAlertDialog.Trigger
 export const AlertDialogClose = BaseAlertDialog.Close
 
 export function AlertDialogContent({ className, children, ...props }: BaseAlertDialog.Popup.Props) {
+  const portalRef = usePortalFocus(true)
   return (
-    <BaseAlertDialog.Portal>
+    <BaseAlertDialog.Portal ref={portalRef}>
       <BaseAlertDialog.Backdrop className="fixed inset-0 z-50 bg-black/50 transition-opacity duration-(--zuno-duration-normal) ease-(--zuno-ease-out) data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none" />
       <BaseAlertDialog.Popup
         className={cn(
