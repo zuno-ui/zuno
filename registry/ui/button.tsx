@@ -31,7 +31,8 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(
   ref
 ) {
   const classNames = cn(
-    "relative inline-flex items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:border-ring focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
+    "relative inline-flex items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50",
+    "focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50",
     variants[variant],
     sizes[size],
     className
@@ -46,7 +47,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(
           </svg>
         </span>
       )}
-      <span className={cn("inline-flex items-center gap-2", loading && "invisible")}>{children}</span>
+      <span className={cn("inline-flex items-center gap-2", loading && "opacity-0")}>{children}</span>
     </>
   )
 

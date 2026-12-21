@@ -15,10 +15,10 @@
   -webkit-font-smoothing: antialiased;
 }
 .showcase-app *, .showcase-app *::before, .showcase-app *::after { box-sizing: border-box; }
-.showcase-app a { color: inherit; text-decoration: none; }
 .showcase-app button, .showcase-app select, .showcase-app input { font-family: inherit; }
 .showcase-app button, .showcase-app select { cursor: pointer; }
 @layer base {
+  .showcase-app a { color: inherit; text-decoration: none; }
   .showcase-app :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }
 .showcase-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
@@ -52,7 +52,6 @@
 .showcase-example-form { width: 100%; max-width: 330px; display: grid; gap: 16px; }
 .showcase-form-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .showcase-form-footer [role="status"] { max-width: 130px; font-size: 12px; color: var(--muted-foreground); }
-.showcase-disabled { opacity: .6; }
 .showcase-card-caption { border-top: 1px solid var(--showcase-border); padding: 18px 20px; }
 .showcase-card-caption h2 { font-size: 16px; line-height: 1.5; font-weight: 600; margin: 0 0 6px; }
 .showcase-card-caption p { font-size: 14px; line-height: 1.6; margin: 0; color: var(--muted-foreground); }

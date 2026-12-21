@@ -3,28 +3,38 @@
 import { type ComponentProps } from "react"
 import { Menu as BaseMenu } from "@base-ui/react/menu"
 import { cn } from "@/lib/utils"
+import { usePortalFocus } from "./portal-focus"
 
 export const DropdownMenu = BaseMenu.Root
 export const DropdownMenuTrigger = BaseMenu.Trigger
 export const DropdownMenuGroup = BaseMenu.Group
+export const DropdownMenuFilterProvider = BaseMenu.FilterProvider
+export const DropdownMenuList = BaseMenu.List
+export const DropdownMenuEmpty = BaseMenu.Empty
+
+export function DropdownMenuInput({ className, ...props }: Omit<BaseMenu.Input.Props, "className"> & { className?: string }) {
+  return <BaseMenu.Input className={cn("w-full rounded-md px-2 py-1.5 text-base focus-visible:outline-2 focus-visible:outline-ring", className)} {...props} />
+}
 
 // Positioner + Popup render through a portal. The Popup uses popover tokens so the menu keeps the
 // correct Light/Dark surface when it opens over a table row or any other differently-themed context.
 export function DropdownMenuContent({
   className,
+  regionLabel = "Menu actions",
   sideOffset = 6,
   side,
   align = "start",
   children,
   ...props
-}: BaseMenu.Popup.Props & { sideOffset?: number; side?: BaseMenu.Positioner.Props["side"]; align?: BaseMenu.Positioner.Props["align"] }) {
+}: BaseMenu.Popup.Props & { regionLabel?: string; sideOffset?: number; side?: BaseMenu.Positioner.Props["side"]; align?: BaseMenu.Positioner.Props["align"] }) {
+  const portalRef = usePortalFocus()
   return (
-    <BaseMenu.Portal>
+    <BaseMenu.Portal ref={portalRef} role="region" aria-label={regionLabel}>
       <BaseMenu.Positioner sideOffset={sideOffset} side={side} align={align} className="z-50 outline-none">
         <BaseMenu.Popup
           className={cn(
             "min-w-[8rem] origin-[var(--transform-origin)] rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg outline-none",
-            "transition-[transform,opacity] duration-(--zuno-duration-fast) ease-(--zuno-ease-out) data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 motion-reduce:transition-none",
+            "transition-[transform,opacity] duration-(--zuno-duration-fast) ease-(--zuno-ease-out) data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-instant:transition-none motion-reduce:transition-none",
             className
           )}
           {...props}
@@ -40,7 +50,7 @@ export function DropdownMenuItem({ className, ...props }: BaseMenu.Item.Props) {
   return (
     <BaseMenu.Item
       className={cn(
-        "flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm text-popover-foreground outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "flex select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm text-popover-foreground outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className
       )}
       {...props}

@@ -48,9 +48,15 @@ Open `components/ui/button.tsx` under your configured alias to make your first e
 
 ## Explore the library
 
-- 78 components: 51 UI primitives and controls, plus 27 components for common flows like [switching workspaces](https://zunoui.dev/components/workspace-switcher) and [confirming actions](https://zunoui.dev/components/confirm-action).
+- 88 components: 58 UI primitives and controls, plus 30 components for common flows like [switching workspaces](https://zunoui.dev/components/workspace-switcher) and [confirming actions](https://zunoui.dev/components/confirm-action).
 - Each [component page](https://zunoui.dev/components) includes live examples, source code, API details and accessibility notes. Dependencies vary by component. [Calendar](https://zunoui.dev/components/calendar), for example, uses `react-day-picker`.
 - The [CLI](packages/cli/README.md) reads from a shadcn-style registry at `https://zunoui.dev/r/{name}.json`. Inspect the [Button entry](https://zunoui.dev/r/button.json) to see what gets installed.
+
+## Upgrading from Base UI 1.8
+
+The current registry requires `@base-ui/react` 1.10.0 or a compatible later 1.x release for Base UI components. Update the dependency in your app before updating copied files. Run `npx zunoui@latest diff password-input` to review the changes to both PasswordInput and Input. Keep the shared `inputStyles` export when merging local styles.
+
+Listbox, the PasswordInput primitive and optional filtering in Select and DropdownMenu use Base UI preview APIs. The ZUNO wrappers have their own stability status in [the inventory](compatibility.json). See the [December control review](docs/reviews/2026-12-20-controls.md) for supported behavior, bundle costs and accessibility checks.
 
 ## Your style. Your system.
 

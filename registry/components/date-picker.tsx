@@ -28,8 +28,11 @@ function Trigger({ empty, children, ...props }: Omit<PickerProps, "locale" | "fo
   return (
     <PopoverTrigger
       {...props}
+      aria-label={props["aria-label"] ? `${props["aria-label"]}, ${children}` : undefined}
       className={cn(
-        "flex min-h-11 w-full items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-start text-base focus-visible:border-ring focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring disabled:opacity-50 aria-invalid:border-destructive",
+        "flex min-h-11 w-full items-center gap-2 rounded-lg border border-input bg-[light-dark(transparent,var(--muted))] px-3 py-2 text-start text-base disabled:opacity-50",
+        "focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50",
+        "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:outline-destructive",
         empty ? "text-muted-foreground" : "text-foreground",
         props.className
       )}

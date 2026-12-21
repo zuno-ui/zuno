@@ -3,6 +3,7 @@
 import { type ComponentProps } from "react"
 import { Dialog as BaseDialog } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
+import { usePortalFocus } from "./portal-focus"
 
 type DialogProps = BaseDialog.Root.Props & {
   // When false, clicking the backdrop or pressing Escape no longer closes the dialog; only an
@@ -43,8 +44,9 @@ const sizes: Record<NonNullable<DialogContentProps["size"]>, string> = {
 // overlay inherits the correct Light/Dark theme from the document root even outside the local tree.
 // A corner close button ships by default; pass showClose={false} when the footer is the only exit.
 export function DialogContent({ className, children, size = "default", showClose = true, ...props }: DialogContentProps) {
+  const portalRef = usePortalFocus(true)
   return (
-    <BaseDialog.Portal>
+    <BaseDialog.Portal ref={portalRef}>
       <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-black/50 transition-opacity duration-(--zuno-duration-normal) ease-(--zuno-ease-out) data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none" />
       <BaseDialog.Popup
         className={cn(

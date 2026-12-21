@@ -19,7 +19,8 @@ const sizes: Record<ToggleSize, string> = {
 // Shared with ToggleGroupItem so both look identical. Pressed state comes from data-[pressed].
 export function toggleClasses(variant: ToggleVariant = "default", size: ToggleSize = "default") {
   return cn(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border text-sm font-medium text-foreground transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[pressed]:bg-accent data-[pressed]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border text-sm font-medium text-foreground transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none hover:bg-muted data-[pressed]:bg-accent data-[pressed]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+    "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50",
     variants[variant],
     sizes[size]
   )

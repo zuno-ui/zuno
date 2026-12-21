@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/lib/*": ["../../registry/lib/*"],
+      "@/components/ui/*": ["../../registry/ui/*"],
+      "@/components/*": ["../../registry/components/*"]
+    }
+  },
+  "include": ["settings.tsx"]
+}

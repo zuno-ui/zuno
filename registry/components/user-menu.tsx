@@ -28,11 +28,11 @@ export const UserMenuGroup = DropdownMenuGroup
 export const UserMenuItem = DropdownMenuItem
 export const UserMenuSeparator = DropdownMenuSeparator
 
-// compact shows only the avatar; the button then takes its name from label ("Account menu for Ana Ruiz").
+// compact shows only the avatar; the button then takes its name from label ("Account menu for Ana Ruiz, AR").
 export function UserMenuTrigger({ user, compact = false, label, className }: { user: User; compact?: boolean; label?: string; className?: string }) {
   return (
     <DropdownMenuTrigger
-      aria-label={compact ? label ?? `Account menu for ${user.name}` : label}
+      aria-label={compact ? label ?? `Account menu for ${user.name}, ${initials(user.name)}` : label}
       className={cn("flex min-w-0 items-center gap-2 rounded-lg p-1 text-start text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring data-[popup-open]:bg-muted", !compact && "pe-2", className)}
     >
       <UserAvatar user={user} size="sm" />

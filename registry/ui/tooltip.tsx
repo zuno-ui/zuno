@@ -12,14 +12,15 @@ export const TooltipTrigger = BaseTooltip.Trigger
 // keeps the correct contrast in Light and Dark even though it mounts outside the local theme subtree.
 export function TooltipContent({
   className,
+  regionLabel = "Help",
   side,
   align,
   sideOffset = 8,
   children,
   ...props
-}: BaseTooltip.Popup.Props & { side?: BaseTooltip.Positioner.Props["side"]; align?: BaseTooltip.Positioner.Props["align"]; sideOffset?: number }) {
+}: BaseTooltip.Popup.Props & { regionLabel?: string; side?: BaseTooltip.Positioner.Props["side"]; align?: BaseTooltip.Positioner.Props["align"]; sideOffset?: number }) {
   return (
-    <BaseTooltip.Portal>
+    <BaseTooltip.Portal role="region" aria-label={regionLabel}>
       <BaseTooltip.Positioner side={side} align={align} sideOffset={sideOffset} className="z-50">
         <BaseTooltip.Popup
           className={cn(

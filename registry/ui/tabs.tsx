@@ -40,10 +40,10 @@ const indicatorVariants: Record<TabsVariant, string> = {
   solid: "top-1 left-0 h-[calc(100%-0.5rem)] w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)] rounded-md bg-primary shadow-sm",
 }
 const tabVariants: Record<TabsVariant, string> = {
-  segmented: "min-h-8 rounded-md px-3 focus-visible:-outline-offset-1 data-[active]:text-foreground",
-  underline: "min-h-9 rounded-none px-1 focus-visible:-outline-offset-1 data-[active]:text-foreground",
-  ghost: "min-h-8 rounded-md px-3 focus-visible:-outline-offset-1 data-[active]:text-foreground",
-  solid: "min-h-8 rounded-md px-3 focus-visible:-outline-offset-1 data-[active]:text-primary-foreground",
+  segmented: "min-h-8 rounded-md px-3 data-[active]:text-foreground",
+  underline: "min-h-9 rounded-none px-1 data-[active]:text-foreground",
+  ghost: "min-h-8 rounded-md px-3 data-[active]:text-foreground",
+  solid: "min-h-8 rounded-md px-3 data-[active]:text-primary-foreground",
 }
 
 // Fold the `shape` / `indicatorPosition` tweaks onto the variant base. tailwind-merge (via cn) lets a
@@ -82,9 +82,14 @@ export function TabsList({ className, children, ...props }: BaseTabs.List.Props)
 
 export function TabsTab({ className, ...props }: BaseTabs.Tab.Props) {
   const style = tabsStyles(useContext(TabsStyleContext))
-  return <BaseTabs.Tab className={cn("relative z-10 inline-flex items-center justify-center text-sm font-medium text-muted-foreground transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50", style.tab, className)} {...props} />
+  return <BaseTabs.Tab className={cn(
+    "relative z-10 inline-flex items-center justify-center text-sm font-medium text-muted-foreground transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50",
+    "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50",
+    style.tab,
+    className
+  )} {...props} />
 }
 
 export function TabsPanel({ className, ...props }: BaseTabs.Panel.Props) {
-  return <BaseTabs.Panel className={cn("rounded-lg transition-opacity duration-(--zuno-duration-fast) ease-out data-[starting-style]:opacity-0 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", className)} {...props} />
+  return <BaseTabs.Panel className={cn("rounded-lg transition-opacity duration-(--zuno-duration-fast) ease-out data-[starting-style]:opacity-0 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50", className)} {...props} />
 }

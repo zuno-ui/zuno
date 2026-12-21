@@ -20,4 +20,10 @@ jobs:
       - run: bun run build
       - run: bunx playwright install --with-deps chromium
       - run: bun run test
+      - name: Check controls with Playwright and axe
+        run: bun run test:browser
       - run: bun run build:docs
+      - name: Check documentation interactions and accessibility
+        run: node tests/browser/docs.mjs
+      - name: Require zero axe violations and incomplete results across the catalog
+        run: bun run test:catalog --review

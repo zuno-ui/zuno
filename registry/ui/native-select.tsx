@@ -11,7 +11,7 @@ export function NativeSelect({ className, multiple, ...props }: ComponentProps<"
         multiple={multiple}
         className={cn(
           "min-h-11 w-full appearance-none rounded-lg border border-input bg-background py-2 ps-3 text-base text-foreground transition-colors duration-(--zuno-duration-fast) motion-reduce:transition-none",
-          "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:border-ring focus-visible:outline-ring disabled:cursor-not-allowed",
+          "focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50 disabled:cursor-not-allowed",
           "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:outline-destructive",
           multiple ? "pe-3" : "pe-9",
           className

@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button"
 import { drawerBackdrop } from "@/components/ui/drawer"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { usePortalFocus } from "./portal-focus"
 
 const MOBILE = "(max-width: 767px)"
 const subscribe = (onChange: () => void) => {
@@ -121,13 +122,14 @@ const panel = "flex flex-col bg-sidebar text-sidebar-foreground"
 export function Sidebar({ side = "start", collapsible = "offcanvas", className, children, "aria-label": label = "Main", ...props }: SidebarProps) {
   const { state, isMobile, openMobile, setOpenMobile, id, width } = useSidebar()
   const direction = useDirection()
+  const portalRef = usePortalFocus(true)
   const collapsed = state === "collapsed" && collapsible !== "none"
   const left = (side === "start") === (direction !== "rtl")
 
   if (isMobile) {
     return (
       <BaseDrawer.Root open={openMobile} onOpenChange={setOpenMobile} swipeDirection={left ? "left" : "right"}>
-        <BaseDrawer.Portal>
+        <BaseDrawer.Portal ref={portalRef}>
           <BaseDrawer.Backdrop className={drawerBackdrop} />
           <BaseDrawer.Viewport className="fixed inset-0 z-50 overflow-hidden">
             <BaseDrawer.Popup
@@ -210,7 +212,7 @@ export function SidebarFooter({ className, ...props }: ComponentProps<"div">) {
 }
 
 export function SidebarContent({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2", className)} {...props} />
+  return <div className={cn("flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 py-0.5 scroll-py-0.5", className)} {...props} />
 }
 
 export function SidebarSeparator({ className, ...props }: ComponentProps<"div">) {
@@ -235,7 +237,8 @@ export function SidebarMenuItem(props: ComponentProps<"li">) {
 }
 
 const menuButton = cn(
-  "flex w-full items-center gap-2 rounded-md px-2.5 text-sm outline-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring",
+  "flex w-full items-center gap-2 rounded-md px-2.5 text-sm hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+  "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-sidebar-ring/50",
   "data-[active]:bg-sidebar-accent data-[active]:font-medium data-[active]:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>span]:truncate [&>span:first-of-type]:flex-1",
   "group-data-[collapsible=icon]/sidebar:[&>span]:sr-only"
 )

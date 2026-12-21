@@ -7,6 +7,7 @@ import { createServer } from "node:http"
 import { execFile } from "node:child_process"
 import { promisify } from "node:util"
 const exec = promisify(execFile)
+const controls = ["number-input", "tag-input", "async-combobox", "listbox", "autocomplete", "meter", "preview-card", "context-menu", "toolbar", "menubar"]
 
 test("packed CLI: framework/manager matrix, repeatability and rejected writes", { timeout: 720000 }, async t => {
   await exec("node", ["scripts/build-registry.mjs"])
@@ -86,6 +87,8 @@ export default function Demo() {
           await invoke("add", "field")
           await invoke("add", "input")
           await invoke("add", "textarea")
+          // Both app builds typecheck the installed files, including rewritten imports.
+          for (const control of controls) await invoke("add", control)
           assert.match((await invoke("add", "container")).stdout, /Import from @\/components\/container/)
           await invoke("add", "status-badge")
           assert.ok(await readFile(join(cwd, "src/components/status-badge.tsx"), "utf8"))
@@ -95,7 +98,7 @@ export default function Demo() {
           assert.match((await invoke("add", "input")).stdout, /No changes/)
           assert.match((await invoke("add", "textarea")).stdout, /No changes/)
           const installed = JSON.parse(await readFile(join(cwd, "package.json"), "utf8"))
-          assert.equal(installed.dependencies["@base-ui/react"], "1.8.0")
+          assert.equal(installed.dependencies["@base-ui/react"], "1.10.0")
           assert.equal(installed.dependencies.clsx, "2.1.1")
           assert.equal(installed.dependencies["tailwind-merge"], "3.3.1")
           const css = await readFile(join(cwd, cssFile), "utf8")
@@ -106,12 +109,14 @@ export default function Demo() {
           await assert.rejects(readFile(join(cwd, pm === "npm" ? "bun.lock" : "package-lock.json")), { code: "ENOENT" })
           await exec(pm, ["run", "build"], options)
           // Adopt an existing project with a custom theme, utility and component destination.
-          const customCss = css + "\n:root { --primary: #123456; }\n"
+          const kitSource = next ? "./../components/kit" : "./components/kit"
+          const customCss = css + `\n@source "${kitSource}";\n:root { --primary: #123456; }\n`
           await writeFile(join(cwd, cssFile), customCss)
           const customUtils = "// consumer utility\n" + await readFile(join(cwd, "src/lib/utils.ts"), "utf8")
           await writeFile(join(cwd, "src/lib/custom.ts"), customUtils)
           const prior = JSON.parse(await readFile(join(cwd, "components.json"), "utf8"))
           prior.aliases.ui = "@/components/zuno"
+          prior.aliases.components = "@/components/kit"
           prior.aliases.utils = "@/lib/custom"
           prior.registries = { "@other": "https://example.com/{name}.json" }
           prior.custom = { keep: true }
@@ -125,6 +130,9 @@ export default function Demo() {
           await invoke("add", "field")
           await invoke("add", "input")
           await invoke("add", "textarea")
+          for (const control of controls) await invoke("add", control)
+          assert.match(await readFile(join(cwd, "src/components/kit/async-combobox.tsx"), "utf8"), /@\/components\/zuno\/combobox/)
+          assert.match(await readFile(join(cwd, "src/components/kit/tag-input.tsx"), "utf8"), /@\/lib\/custom/)
           const adopted = JSON.parse(await readFile(join(cwd, "components.json"), "utf8"))
           assert.deepEqual(adopted, { ...prior, registries: { ...prior.registries, "@zuno": registry } })
           assert.equal(await readFile(join(cwd, "src/lib/custom.ts"), "utf8"), customUtils)
@@ -164,7 +172,7 @@ export default function Demo() {
     // Declaring these with satisfying versions keeps the manager out of the loop. With no node_modules the
     // declared ranges decide: newer compatible ranges (as in a hoisted monorepo) must be accepted.
     await writeFile(join(cwd, "package.json"), JSON.stringify({ name: "zuno-entries", private: true,
-      dependencies: { react: "19.2.8", "react-dom": "19.2.8", "@base-ui/react": "1.8.0", clsx: "^2.1.1", "tailwind-merge": "^3.6.0" },
+      dependencies: { react: "19.2.8", "react-dom": "19.2.8", "@base-ui/react": "1.10.0", clsx: "^2.1.1", "tailwind-merge": "^3.6.0" },
       devDependencies: { vite: "8.2.2", tailwindcss: "4.3.3" } }))
     await writeFile(join(cwd, "tsconfig.json"), '{"compilerOptions":{"paths":{"@/*":["./src/*"]}}}')
     await writeFile(join(cwd, "src/index.css"), '@import "tailwindcss";\n')
@@ -182,7 +190,7 @@ export default function Demo() {
     const cwd = join(temp, "updates")
     await mkdir(join(cwd, "src"), { recursive: true })
     await writeFile(join(cwd, "package.json"), JSON.stringify({ name: "zuno-updates", private: true,
-      dependencies: { react: "19.2.8", vite: "8.2.2", tailwindcss: "4.3.3", "@base-ui/react": "1.8.0", clsx: "2.1.1", "tailwind-merge": "3.3.1" } }))
+      dependencies: { react: "19.2.8", vite: "8.2.2", tailwindcss: "4.3.3", "@base-ui/react": "1.10.0", clsx: "2.1.1", "tailwind-merge": "3.3.1" } }))
     await writeFile(join(cwd, "tsconfig.json"), '{"compilerOptions":{"paths":{"@/*":["./src/*"]}}}')
     await writeFile(join(cwd, "src/index.css"), '@import "tailwindcss";\n')
     const invoke = (...args) => exec("node", [cli, ...args, "--cwd", cwd, "--pm", "npm"])

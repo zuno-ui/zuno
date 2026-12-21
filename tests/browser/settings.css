@@ -1,0 +1,4 @@
+@import "tailwindcss" source(none);
+@import "../../registry/styles/zuno.css";
+@source "../../registry";
+@source "./settings.tsx";

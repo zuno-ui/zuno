@@ -54,7 +54,11 @@ export function PageNavigation({ items, offset = 96, title = "On this page", "ar
               href={`#${item.id}`}
               aria-current={active === item.id ? "location" : undefined}
               onClick={() => setActive(item.id)}
-              className={cn("-ms-px block border-s border-transparent py-1 ps-3 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-[current=location]:border-foreground aria-[current=location]:text-foreground", item.level === 3 && "ps-6")}
+              className={cn(
+                "-ms-px block border-s border-transparent py-1 ps-3 text-muted-foreground hover:text-foreground aria-[current=location]:border-foreground aria-[current=location]:text-foreground",
+                "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring/50",
+                item.level === 3 && "ps-6"
+              )}
             >
               {item.label}
             </a>

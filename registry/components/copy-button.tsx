@@ -8,7 +8,7 @@ type CopyButtonProps = Omit<ComponentProps<typeof Button>, "value"> & {
   label?: string
 }
 
-export function CopyButton({ value, label = "Copy", children, ...props }: CopyButtonProps) {
+export function CopyButton({ value, label, children, ...props }: CopyButtonProps) {
   const [state, setState] = useState<"idle" | "copied" | "error">("idle")
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -23,7 +23,7 @@ export function CopyButton({ value, label = "Copy", children, ...props }: CopyBu
     timer.current = setTimeout(() => setState("idle"), 2000)
   }
   return (
-    <Button type="button" variant="outline" onClick={copy} aria-label={label} {...props}>
+    <Button type="button" variant="outline" onClick={copy} aria-label={label ?? (typeof children === "string" ? children : "Copy")} {...props}>
       {state === "copied"
         ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
         : state === "error"

@@ -27,6 +27,7 @@ Open `http://localhost:3000/components`. The site also serves the registry at `h
 | `bun run build` | Typecheck, compile the CLI and generate the registry JSON in `apps/docs/public/r/`. |
 | `bun run build:docs` | Static export of the website to `apps/docs/out/`. |
 | `bun run test` | The full test suite (see below). |
+| `bun run test:catalog` | Run axe on the compiled component pages in Chromium. |
 | `bun run measure:bundle` | Incremental JS/CSS cost of each component. |
 | `bun run registry:serve` | Serve the generated registry on port 4310 without the website. |
 
@@ -56,6 +57,12 @@ Repeat with `--cwd fixtures/next-app` and run `bun run dev:fixture:next`. The Vi
 `bun run test` builds the registry, packs the CLI once and serves the registry locally. It then creates four independent consumers (React + Vite and Next.js, each with npm and Bun) and runs `init`, `add`, idempotent re-runs and a production build in each. It checks `diff` and guarded `update` with local edits and older installations, installs every published entry, checks bundle budgets, theme token parity and contrast, and rejects missing components, cycles, unsafe paths and overwrites of edited files.
 
 Run `bunx playwright install chromium` once before the first test run. The suite needs Node 22+, Bun, network access to the npm registry and permission to start a local server. The Button browser test runs in isolated React 18 and 19 apps to check tooltip hover, popover placement, keyboard dismissal and link refs. Run it alone with `node --test tests/button-browser.test.mjs`. Keep manual keyboard, screen reader and hydration checks for UI changes.
+
+For browser checks, run `bunx playwright install chromium --only-shell`, then `bun run test:browser`, `bun run build:docs` and `bun run test:catalog`. The catalog test serves the static export inside Playwright, scans the whole document in both themes at 360 and 1440 pixels, and exercises interactive previews. Add a scenario in `tests/browser/catalog.mjs` when a component hides important content until interaction.
+
+CI requires zero axe violations and zero incomplete results in the control, documentation and catalog checks. A failed interaction also fails CI. The same checks run on pull requests and before deployment. Run `node tests/browser/docs.mjs` after building the documentation to reproduce the extra interaction checks.
+
+Pass component names to run a subset, for example `bun run test:catalog select dialog`. Add `--review` for detailed diagnostics. Both modes fail on either kind of axe finding. The failure report includes the component, width, theme, state, rule and first affected target. Contrast diagnostics include the computed color ratio for each target, or `null` when the colors cannot be resolved. For open popups, `passedBeforeOpen` records whether axe passed the same DOM element with the same text on the initial page. This comparison does not resolve the open-state result. Inspect overlays and clipping in the browser. The suite checks button names, table header associations and keyboard focus even after an axe warning disappears.
 
 ## Adding a component
 

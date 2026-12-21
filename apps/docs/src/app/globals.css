@@ -58,7 +58,12 @@ body { margin: 0; background: var(--background); color: var(--foreground); }
 @media (max-width: 480px) { .docs-header-actions { gap: 6px; } .docs-header-actions > .docs-icon-link { display: none; } .preset-trigger { min-height: 40px; } }
 .docs-icon-link { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 7px; color: var(--muted-foreground); }
 .docs-icon-link:hover { color: var(--foreground); background: var(--showcase-soft); }
-.docs-sidebar { width: var(--docs-sidebar-width); position: fixed; left: var(--docs-sidebar-left); top: 72px; bottom: 0; border-right: 1px solid var(--showcase-border); padding: 35px 18px 24px; overflow-y: auto; display: flex; flex-direction: column; background: var(--background); }
+/* Keep the fixed navigation above demo content and below popup dismiss layers. */
+[data-base-ui-portal] > [role="presentation"][data-base-ui-inert] { z-index: 30; }
+/* Base UI's empty outside-click layer paints nothing. Keep hit testing intact
+   and leave styled dialog and drawer backdrops alone. */
+[data-base-ui-portal] > [role="presentation"][data-base-ui-inert]:empty:not([class]) { opacity: 0; }
+.docs-sidebar { width: var(--docs-sidebar-width); position: fixed; z-index: 10; left: var(--docs-sidebar-left); top: 72px; bottom: 0; border-right: 1px solid var(--showcase-border); padding: 35px 18px 24px; overflow-y: auto; display: flex; flex-direction: column; background: var(--background); }
 .docs-nav-label { padding: 0 12px; margin-bottom: 16px; color: var(--muted-foreground); font: 12px/1.5 var(--zuno-font-sans); letter-spacing: .06em; }
 .docs-nav-spaced { margin-top: 38px; }
 .docs-sidebar nav, .docs-mobile-nav nav { display: grid; gap: 5px; }
@@ -144,6 +149,8 @@ body { margin: 0; background: var(--background); color: var(--foreground); }
 .docs-detail .showcase-component-label { display: none; }
 .docs-detail .zuno-preview-panel > .zuno-code-block { border: 1px solid var(--showcase-border); border-radius: 10px; overflow: hidden; }
 .docs-detail .showcase-preview { min-height: 280px; padding: 40px 24px; background-image: none; overflow-x: auto; justify-content: safe center; }
+/* The scrollable surface extends across all columns, including offscreen ones. */
+.docs-detail .showcase-preview [data-density] > table { background-color: var(--background); }
 .docs-detail .showcase-example-form { max-width: 640px; }
 .docs-detail-toc nav { position: sticky; top: 112px; display: grid; gap: 4px; font-size: 13px; padding-top: 12px; }
 .docs-detail-toc p { display: flex; align-items: center; gap: 8px; font-weight: 600; margin: 0 0 12px; }
@@ -163,15 +170,27 @@ body { margin: 0; background: var(--background); color: var(--foreground); }
 .docs-property-scroll td { color: var(--muted-foreground); }
 .docs-property-scroll tr:last-child > * { border-bottom: 0; }
 .docs-property-scroll thead th { color: var(--muted-foreground); font-size: 13px; }
-.docs-property-scroll code { display: inline-block; padding: 2px 8px; border-radius: 8px; background: var(--showcase-soft); color: var(--foreground); font: 13px/1.5 var(--zuno-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.docs-property-scroll code { display: inline-block; padding: 2px 8px; border-radius: 8px; background: var(--showcase-soft); color: var(--foreground); font: 13px/1.5 var(--zuno-font-mono); white-space: normal; overflow-wrap: anywhere; }
 .docs-property-name { display: flex; align-items: flex-start; gap: 8px; }
-.docs-property-name > code { flex-shrink: 0; }
+.docs-property-name > code { min-width: 0; }
 .docs-property-info { min-width: 16px; }
 .docs-property-info summary { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; list-style: none; cursor: pointer; color: var(--muted-foreground); border-radius: 4px; }
 .docs-property-info summary::-webkit-details-marker { display: none; }
 .docs-property-info summary:hover, .docs-property-info[open] summary { color: var(--foreground); }
 .docs-property-info summary:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
 .docs-detail .docs-property-info p { min-width: 160px; max-width: 260px; margin: 8px 0 0; font: 12px/1.6 var(--zuno-font-sans); font-weight: 400; }
+.docs-property-label { display: none; }
+@media (max-width: 600px) {
+  #properties table, #properties tbody { display: block; }
+  #properties thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #properties tbody tr { display: grid; gap: 8px; padding: 14px 16px; }
+  #properties tbody tr + tr { border-top: 1px solid var(--showcase-border); }
+  #properties tbody th, #properties tbody td { padding: 0; border: 0; }
+  #properties tbody td { display: grid; grid-template-columns: 60px minmax(0, 1fr); justify-items: start; align-items: baseline; }
+  .docs-property-label { display: inline; }
+  .docs-property-name { flex-wrap: wrap; justify-content: space-between; }
+  .docs-detail .docs-property-info p { min-width: 0; }
+}
 .docs-property-empty { color: var(--muted-foreground); }
 .docs-deps { display: grid; gap: 20px; margin-top: 4px; }
 .docs-deps-group h3 { font-size: 12px; font-weight: 550; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-foreground); margin: 0 0 10px; }
@@ -188,9 +207,28 @@ body { margin: 0; background: var(--background); color: var(--foreground); }
 /* Preview box spans the section width so its border-left aligns with the tab switch's left edge. */
 .docs-detail-demo .showcase-preview { min-height: 340px; margin: 0; }
 .docs-demo-content { width: 100%; max-width: 640px; display: grid; justify-items: stretch; }
+/* Reserve space on the opening side of each demo without overriding popup placement. */
+.docs-detail-demo:is([data-component="combobox"], [data-component="date-picker"], [data-component="navigation-menu"], [data-component="workspace-switcher"]) .showcase-preview {
+  align-items: flex-start;
+  min-height: 360px;
+  padding-block: 24px;
+}
+.docs-detail-demo[data-component="date-picker"] .showcase-preview { min-height: 440px; }
+.docs-detail-demo[data-component="user-menu"] .showcase-preview { align-items: flex-end; min-height: 320px; padding-block: 24px; }
+@media (min-width: 768px) {
+  .docs-detail-demo[data-component="navigation-menu"] nav { justify-self: center; }
+}
 .docs-demo-content > button { justify-self: center; }
 .docs-install-tabs { border: 1px solid var(--showcase-border); border-radius: 10px; overflow: hidden; }
-@media (max-width: 480px) { .docs-detail-demo .showcase-preview { min-height: 280px; } }
+@media (max-width: 480px) {
+  .docs-detail .docs-breadcrumb { padding: 12px 0 8px; }
+  .docs-detail-header h1 { margin: 4px 0 8px; }
+  .docs-detail-header p { font-size: 15px; line-height: 1.5; margin-bottom: 8px; }
+  .docs-detail-jump { margin-top: 12px; gap: 8px 12px; }
+  .docs-detail-demo { margin-top: 16px; }
+  .docs-detail-demo .showcase-preview { min-height: 280px; }
+  .docs-detail-demo[data-component="date-picker"] .showcase-preview { padding-block: 12px; }
+}
 
 .docs-install-tabs { background: var(--showcase-soft); border-radius: 12px; }
 .docs-install-toolbar { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--showcase-border); }

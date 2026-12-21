@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises"
 
 // The Base UI overlays. Each renders outside the local tree, so its surface must inherit the
 // active theme through the portal, and the catalog must include the composition demos.
-const OVERLAYS = ["alert-dialog", "avatar", "combobox", "dialog", "drawer", "dropdown-menu", "navigation-menu", "popover", "select", "sheet", "toast", "tooltip"]
+const OVERLAYS = ["alert-dialog", "autocomplete", "avatar", "combobox", "dialog", "drawer", "dropdown-menu", "navigation-menu", "popover", "select", "sheet", "toast", "tooltip"]
 const read = name => readFile(`registry/ui/${name}.tsx`, "utf8")
 
 test("portals: overlay surfaces use semantic theme tokens, not hard-coded colors", async t => {
@@ -21,7 +21,7 @@ test("portals: overlay surfaces use semantic theme tokens, not hard-coded colors
 })
 
 test("portals: portalled overlays mount through a Base UI Portal", async () => {
-  // Avatar renders in place; the other six escape the local tree and must use a portal.
+  // Avatar renders in place. The others escape the local tree and must use a portal.
   for (const name of OVERLAYS.filter(n => n !== "avatar")) {
     const source = await read(name)
     assert.match(source, /\.Portal\b/, `${name}: expected a portal for content rendered outside the local tree`)
@@ -61,13 +61,16 @@ test("dismissal contract: AlertDialog blocks Escape, Dialog exposes an opt-out",
   assert.match(dialog, /"outside-press" \|\| .*"escape-key"/, "dialog must gate both dismissal reasons behind dismissible")
 })
 
-test("registry + compatibility: the 7 overlays are published as base-ui and no longer planned", async () => {
+test("registry + compatibility: overlays ship all required files and are no longer planned", async () => {
   const registry = JSON.parse(await readFile("registry.json", "utf8"))
   const compat = JSON.parse(await readFile("compatibility.json", "utf8"))
   for (const name of OVERLAYS) {
     const item = registry.items.find(i => i.name === name)
     assert.ok(item, `registry.json is missing "${name}"`)
-    assert.deepEqual(item.files.map(f => f.path), [`registry/ui/${name}.tsx`])
+    const expected = [`registry/ui/${name}.tsx`]
+    if (name === "combobox" || name === "autocomplete") expected.push("registry/ui/combobox-focus.ts")
+    if (["alert-dialog", "dialog", "drawer", "dropdown-menu", "popover", "select", "sheet"].includes(name)) expected.push("registry/ui/portal-focus.ts")
+    assert.deepEqual(item.files.map(f => f.path), expected)
     const entry = compat.official.find(e => e.name === name)
     assert.ok(entry, `compatibility.json is missing "${name}"`)
     assert.equal(entry.kind, "base-ui", `${name}: expected kind base-ui`)
