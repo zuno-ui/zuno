@@ -44,8 +44,8 @@ export default function Home() {
           </Button>
           <div className="landing-install">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m3 5 7 7-7 7m10 0h9" /></svg>
-            <code>npx zunoui@latest init</code>
-            <CopyButton text="npx zunoui@latest init" label="Copy install command" iconOnly />
+            <code>npx zunoui@beta init</code>
+            <CopyButton text="npx zunoui@beta init" label="Copy install command" iconOnly />
           </div>
         </div>
       </div>

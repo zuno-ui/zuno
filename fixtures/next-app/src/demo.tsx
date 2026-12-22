@@ -36,6 +36,9 @@ import { PageHeader, PageHeaderContent, PageHeaderHeading, PageHeaderDescription
 import { FormSection, FormSectionHeader, FormSectionTitle, FormSectionDescription, FormSectionContent } from "@/components/form-section"
 import { StatusBadge } from "@/components/status-badge"
 import { NumberInput } from "@/components/number-input"
+import { FileUpload } from "@/components/file-upload"
+import { InlineEdit } from "@/components/inline-edit"
+import { CodeBlock as KitCodeBlock } from "@/components/code-block"
 import { TagInput } from "@/components/tag-input"
 import { AsyncCombobox } from "@/components/async-combobox"
 import { Listbox, ListboxLabel, ListboxList, ListboxItem } from "@/components/ui/listbox"
@@ -96,6 +99,7 @@ import { ConnectionStatus } from "@/components/connection-status"
 
 const ui = {
   NumberInput,
+  FileUpload, InlineEdit, CodeBlock: KitCodeBlock,
   TagInput,
   AsyncCombobox,
   Listbox, ListboxLabel, ListboxList, ListboxItem,

@@ -4,7 +4,7 @@ Install editable React components from [Zuno UI](https://zunoui.dev). The CLI co
 
 [Documentation](https://zunoui.dev/docs) · [Components](https://zunoui.dev/components) · [Theme builder](https://zunoui.dev/create) · [GitHub](https://github.com/zuno-ui/zuno)
 
-Zuno UI is in alpha. The API and component set may change before `1.0.0`.
+This is the opt-in Zuno UI beta. The API and component set may change before `1.0.0`.
 
 ## Requirements
 
@@ -18,9 +18,9 @@ Zuno UI is in alpha. The API and component set may change before `1.0.0`.
 Run these commands from your app's root:
 
 ```sh
-npx zunoui@latest init
-npx zunoui@latest add button
-npx zunoui@latest add field
+npx zunoui@beta init
+npx zunoui@beta add button
+npx zunoui@beta add field
 ```
 
 `init` writes `components.json`, a `cn` utility if one is absent, and a theme import in your Tailwind CSS entry. A project without a theme gets the Zuno UI Neutral preset; a project with an existing theme keeps it and receives only the complementary `--zuno-*` tokens. Zuno UI uses your app's existing light/dark convention; it does not install a theme switcher.
@@ -41,7 +41,7 @@ Browse component names, examples, API details and accessibility notes at [zunoui
 | --- | --- |
 | `zunoui init` | Configure Zuno UI in an existing project; preserve existing settings and refuse conflicting files. |
 | `zunoui add <name>` | Copy a component and dependencies. Refuses to replace different existing files. |
-| `zunoui diff <name>` | Fetch the current registry source and print differences from installed files. Does not change the project or install packages. |
+| `zunoui diff <name>` | Compare the selected catalog with installed files. Does not change the project or install packages. |
 | `zunoui update <name>` | Replace files only when they still match the copies recorded by Zuno UI. Refuses local edits and untracked files. |
 
 All commands accept `--cwd <path>` to target a project from another directory and `--registry <URL/{name}.json>` to use a registry endpoint. `init` also accepts `--css <path>`; use `--pm npm|bun|pnpm|yarn` when the lockfile does not identify a single manager. After `init`, the registry URL is recorded in `components.json`; later commands reject a different `--registry` value.
@@ -51,13 +51,26 @@ All commands accept `--cwd <path>` to target a project from another directory an
 `add` and `init` record a SHA-256 fingerprint of each copied registry file in `zuno.lock.json`. Commit this file with your component source. It records fingerprints, not component contents or theme values. A configured `cn` utility that belonged to your project is not tracked or overwritten.
 
 ```sh
-npx zunoui@latest diff button
-npx zunoui@latest update button
+npx zunoui@beta diff button
+npx zunoui@beta update button
 ```
 
 `diff` shows the installed and registry versions, including files required by the component and npm dependencies that would be added or need attention. `update` checks every affected file before writing any of them. A file with local edits, a locally deleted tracked file, or an older copied file without a lock entry that differs from the registry stops the update. Zuno UI never uses a force flag to discard edits. Resolve differences manually, then run `add <name>` once every affected file matches the registry version to start tracking them again. New registry files can be added when their destination is free. Changes to `components.json`, your theme and consumer-owned utilities remain yours.
 
-The registry is served live. Updating the npm CLI alone does not update code already copied into an app; run `diff` and `update` when you want new component source. A component first installed with an older CLI has no fingerprint: `diff` still works, but `update` will require manual review and adoption.
+## Pin a catalog
+
+This package includes the official registry. Pin the CLI to keep the component source, shared helpers and themes reproducible between website deployments.
+
+```sh
+npm install --save-dev --save-exact zunoui@beta
+npx zunoui --version
+npx zunoui diff button
+npx zunoui update button
+```
+
+Commit your npm lockfile and use `npx zunoui` without `@latest`. Upgrade the exact CLI dependency when you want to review a newer catalog. Installing the CLI alone leaves existing components untouched. Missing npm dependencies may still require network access.
+
+Projects initialized with `0.1.0-alpha.7` can keep their configuration and fingerprints. The canonical `https://zunoui.dev/r/{name}.json` entry selects the packaged catalog for Zuno commands. Other clients still see the live site. Custom URLs keep using the network. See the [compatibility policy and migration guide](https://github.com/zuno-ui/zuno/blob/main/docs/compatibility.md).
 
 ## Existing themes and shadcn
 
@@ -83,10 +96,10 @@ Keep your existing shadcn `cn` utility and semantic theme variables. `init` pres
 - `No baseline` or `Locally modified`: `update` cannot prove the file is unchanged since installation. Review with `diff`, merge manually and use `add` to track the matching result.
 - `Check the ... version`: the declared or installed dependency is outside the compatible range. Install a compatible version before retrying.
 
-Zuno UI refuses writes outside the project and through symbolic links. It fetches registry entries over HTTPS, with HTTP permitted only for localhost development.
+Zuno UI refuses writes outside the project and through symbolic links. Remote registries require HTTPS, with HTTP permitted only for localhost development.
 
 ## Release model
 
-The CLI is published to npm under the `latest` tag while its version is still alpha. Component source lives in the public registry at `https://zunoui.dev/r/{name}.json` and can change when the website deploys; copied files change only when you update them. See the [repository](https://github.com/zuno-ui/zuno) for contribution and release details.
+Alpha releases currently use the npm `latest` tag. The beta uses `beta` for opt-in testing. The first stable release will take over `latest`. See the [repository](https://github.com/zuno-ui/zuno) for contribution and release details.
 
 MIT. See [LICENSE](./LICENSE).

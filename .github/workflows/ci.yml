@@ -3,6 +3,10 @@ name: ci
 on:
   pull_request:
   workflow_call:
+    outputs:
+      cli_version:
+        description: CLI version in the validated checkout
+        value: ${{ jobs.validate.outputs.cli_version }}
 
 permissions:
   contents: read
@@ -12,17 +16,24 @@ jobs:
     name: Typecheck, test and build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      cli_version: ${{ steps.cli.outputs.version }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - name: Read the checked-in CLI version
+        id: cli
+        run: node -p '"version=" + require("./packages/cli/package.json").version' >> "$GITHUB_OUTPUT"
       - run: bun run build
-      - run: bunx playwright install --with-deps chromium
+      - run: bunx playwright install --with-deps chromium firefox webkit
       - run: bun run test
       - name: Check controls with Playwright and axe
         run: bun run test:browser
       - run: bun run build:docs
+      - name: Check isolated flows on Chromium, Firefox and WebKit
+        run: bun run test:critical
       - name: Check documentation interactions and accessibility
         run: node tests/browser/docs.mjs
       - name: Require zero axe violations and incomplete results across the catalog

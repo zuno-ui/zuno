@@ -23,6 +23,8 @@ jobs:
   deploy-web:
     name: Deploy web + registry
     needs: validate
+    # Keep the alpha site live while the first beta version PR is under review.
+    if: needs.validate.outputs.cli_version != '0.1.0-beta.0'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -114,15 +116,21 @@ jobs:
         working-directory: packages/cli
         run: |
           version=$(node -p 'require("./package.json").version')
+          if [[ "$version" == "0.1.0-beta.0" ]]; then
+            echo "::error::The beta counter reset must ship with a pending changeset."
+            exit 1
+          fi
           if npm view "zunoui@$version" version >/dev/null 2>&1; then
             echo "zunoui@$version is already on npm." >> "$GITHUB_STEP_SUMMARY"
           else
-            # During the alpha every version goes to latest; npm requires an explicit tag for prereleases.
+            # Keep the beta opt-in while alpha is latest. Stable releases take over latest.
+            dist_tag=latest
+            if [[ "$version" == *-beta.* ]]; then dist_tag=beta; fi
             # A re-run can start before npm shows a version it has just accepted: treat that conflict as published.
             set -o pipefail
             log="$RUNNER_TEMP/npm-publish.log"
-            if npm publish --access public --tag latest 2>&1 | tee "$log"; then
-              echo "Published zunoui@$version with dist-tag latest." >> "$GITHUB_STEP_SUMMARY"
+            if npm publish --access public --tag "$dist_tag" 2>&1 | tee "$log"; then
+              echo "Published zunoui@$version with dist-tag $dist_tag." >> "$GITHUB_STEP_SUMMARY"
             elif grep -q "previously published" "$log"; then
               echo "zunoui@$version was already published; npm had not shown it yet." >> "$GITHUB_STEP_SUMMARY"
             else

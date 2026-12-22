@@ -82,7 +82,19 @@ const popups = new Set([
 ])
 
 async function interact(page, demo, name, width) {
-  if (name === "tabs") {
+  if (name === "inline-edit") {
+    await demo.getByRole("button", { name: "Edit Project name" }).click()
+    const input = demo.getByRole("textbox")
+    await input.fill("")
+    await input.press("Enter")
+    await demo.getByRole("alert").waitFor()
+  } else if (name === "file-upload") {
+    await demo.getByLabel("Choose files").setInputFiles({ name: "brief.pdf", mimeType: "application/pdf", buffer: Buffer.from("demo") })
+    await demo.getByRole("button", { name: "Cancel brief.pdf" }).click()
+    await demo.getByText("Cancelled").waitFor()
+  } else if (name === "code-block") {
+    await demo.getByRole("button", { name: "Wrap lines" }).click()
+  } else if (name === "tabs") {
     const tab = demo.getByRole("tab").nth(1)
     await tab.click()
     await tab.and(page.locator('[aria-selected="true"]')).waitFor()

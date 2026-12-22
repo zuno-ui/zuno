@@ -1,9 +1,4 @@
 {
   "mode": "pre",
-  "tag": "alpha",
-  "initialVersions": {
-    "zunoui": "0.1.0-alpha.0",
-    "@zuno/showcase": "0.1.0"
-  },
-  "changesets": []
+  "tag": "beta"
 }

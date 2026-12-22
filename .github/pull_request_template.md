@@ -12,4 +12,4 @@
 <!-- Changes to component props, registry entries, CLI flags or output. Write "None" if there are none. -->
 
 - [ ] I read CONTRIBUTING.md and kept this PR focused.
-- [ ] I added a changeset (`bun run changeset`) if `packages/cli` changed.
+- [ ] I added a changeset (`bun run changeset`) if the CLI or its bundled registry changed.

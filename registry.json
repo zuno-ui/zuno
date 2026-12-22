@@ -1386,6 +1386,79 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:component",
+      "registryDependencies": [
+        "@zuno/button",
+        "@zuno/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/components/file-upload.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "inline-edit",
+      "type": "registry:component",
+      "registryDependencies": [
+        "@zuno/button",
+        "@zuno/input",
+        "@zuno/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/components/inline-edit.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:component",
+      "registryDependencies": [
+        "@zuno/copy-button",
+        "@zuno/toggle",
+        "@zuno/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/components/code-block.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:block",
+      "registryDependencies": [
+        "@zuno/collapsible",
+        "@zuno/button"
+      ],
+      "files": [
+        {
+          "path": "registry/components/app-shell.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "dashboard-overview",
+      "type": "registry:block",
+      "registryDependencies": [
+        "@zuno/stat-card",
+        "@zuno/timeline",
+        "@zuno/empty"
+      ],
+      "files": [
+        {
+          "path": "registry/components/dashboard-overview.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

@@ -21,7 +21,7 @@ export const Updates = () => (
 )`
 
 const samples = [
-  { tab: "Install", filename: "Terminal", language: "bash", code: "npx zunoui@latest init\nnpx zunoui@latest add switch" },
+  { tab: "Install", filename: "Terminal", language: "bash", code: "npx zunoui@beta init\nnpx zunoui@beta add switch" },
   { tab: "Use", filename: "updates.tsx", language: "tsx", code: switchExample(false) },
   { tab: "Customize", filename: "updates.tsx", language: "tsx", code: switchExample(true) },
 ]

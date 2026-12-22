@@ -564,12 +564,12 @@ export const meta: ComponentMeta[] = [
   {
     name: "copy-button", title: "CopyButton", registryPath: "components/copy-button.tsx",
     description: "Copy to clipboard with confirmation and error handling; a stable accessible name.",
-    usage: 'import { CopyButton } from "@/components/copy-button"\n\n<CopyButton value="npx zunoui@latest init">Copy command</CopyButton>',
+    usage: 'import { CopyButton } from "@/components/copy-button"\n\n<CopyButton value="npx zunoui@beta init">Copy command</CopyButton>',
     properties: [["value", "string", "—", "Text copied to the clipboard."], ["label", "string", '"Copy"', "Uses the visible text by default, or Copy for an icon-only button."], ["...ButtonProps", "—", "—", "Accepts variant, size and the rest of the Button props."]],
     accessibility: ["The aria-label stays stable; the result is announced with role=\"status\" text.", "The icon changes to confirmation or error, but the state is also communicated through text."],
     states: [["Rest", "Button with its stable aria-label."], ["Copied", "Confirms with an icon and role=\"status\" text; reverts after a few seconds."], ["Error", "If the clipboard fails, it says so with an icon and text."]],
     examples: [
-      { id: "copy-button-basic", title: "Copy with confirmation", description: "Confirms the copy and reverts after a few seconds.", code: '<CopyButton value="npx zunoui@latest init">Copy command</CopyButton>' },
+      { id: "copy-button-basic", title: "Copy with confirmation", description: "Confirms the copy and reverts after a few seconds.", code: '<CopyButton value="npx zunoui@beta init">Copy command</CopyButton>' },
     ],
   },
   {
@@ -990,6 +990,92 @@ export const meta: ComponentMeta[] = [
     examples: [
       { id: "number-input-basic", title: "Team seats", description: "Use the arrow keys or the buttons to change the number of seats.", code: "<NumberInput aria-label=\"Team seats\" min={1} max={20} defaultValue={4} />" },
     ],
+  },
+  {
+    name: "file-upload", title: "FileUpload", registryPath: "components/file-upload.tsx",
+    description: "Choose or drop multiple files, cancel individual transfers and retry failed requests.",
+    usage: `import { FileUpload } from "@/components/file-upload"
+
+async function upload(file: File, signal: AbortSignal) {
+  const data = new FormData()
+  data.append("file", file)
+  const response = await fetch("/api/files", { method: "POST", body: data, signal })
+  if (!response.ok) throw new Error("Upload failed")
+}
+
+<FileUpload label="Choose files" upload={upload} />`,
+    apiNote: "Each file starts independently. Implement upload inside a Client Component and pass the signal to your transport. The queue lives in memory. Validate file content, size and permissions again on the server.",
+    properties: [
+      ["label", "string", "Required", "Visible name for the native picker."],
+      ["upload", "(file, signal) => Promise<void>", "Required", "Resolve after the server accepts a file. Reject on failure."],
+      ["accept", "string", "All files", "Comma-separated extensions or MIME types for picker and drop."],
+      ["maxBytes", "number", "Unlimited", "Limit for each file."],
+      ["disabled", "boolean", "false", "Blocks new interactions without cancelling active requests."],
+      ["messages", "object", "English", "Translate drop, uploading, uploaded, failed, cancelled, invalid, retry, cancel and remove."],
+      ["className", "string", "—", "Additional classes for the root."],
+    ],
+    states: [["Ready", "Choose files or drop them into the outlined area."], ["Uploading", "Cancel aborts this file's request."], ["Failed or cancelled", "Retry with a new signal or remove the entry."], ["Invalid", "Rejected before upload."], ["Uploaded", "Remove clears the row locally."]],
+    accessibility: ["The native multiple file picker is available from the keyboard. Each queue action includes the filename in its accessible name.", "A live list reports transfer states. State the allowed types and size in visible text."],
+    examples: [{ id: "file-upload-retry", title: "Recover from a failed upload", description: "Choose a PDF up to 2 MB. This local demo fails the first attempt for each file. Retry to complete it. Files stay on your device.",
+      code: `const attempted = useRef(new WeakSet<File>())
+async function upload(file: File, signal: AbortSignal) {
+  await new Promise(resolve => setTimeout(resolve, 900))
+  if (signal.aborted) return
+  if (!attempted.current.has(file)) {
+    attempted.current.add(file)
+    throw new Error("Offline")
+  }
+}
+
+<FileUpload label="Choose PDFs" accept=".pdf" maxBytes={2000000} upload={upload} />` }],
+  },
+  {
+    name: "inline-edit", title: "InlineEdit", registryPath: "components/inline-edit.tsx",
+    description: "Edit one value in place, validate it and return to the original action.",
+    usage: `import { InlineEdit } from "@/components/inline-edit"
+
+<InlineEdit label="Project name" defaultValue="Atlas"
+  validate={name => name.trim() ? undefined : "Enter a project name."} />`,
+    apiNote: "Use defaultValue for a local value or pass value and update it in onSave. Throw or reject to keep the draft available. Place callbacks inside a Client Component.",
+    properties: [
+      ["label", "string", "Required", "Names the value and editor."],
+      ["value / defaultValue", "string", "—", "Controlled value or initial text."],
+      ["validate", "(text) => string | undefined", "—", "Return an error to prevent saving."],
+      ["onSave", "(text) => void | Promise<void>", "—", "Called after local validation."],
+      ["disabled", "boolean", "false", "Prevents edits."],
+      ["messages", "object", "English", "Translate edit, save, cancel and failed."],
+      ["className", "string", "—", "Additional classes for the root."],
+    ],
+    states: [["Reading", "The current text appears beside Edit."], ["Editing", "Save commits the draft. Cancel discards it."], ["Saving", "The input becomes read-only while saving."], ["Invalid", "An associated message explains the error and preserves the draft."]],
+    accessibility: ["Press Enter to confirm or Escape to discard. Both return focus to Edit. Moving focus alone never commits text.", "The editor selects the current text on entry and announces validation failures."],
+    examples: [{ id: "inline-edit-save", title: "Save a workspace name", description: "Try saving “Atlas” to simulate a name conflict, then change the draft and save again.",
+      code: `<InlineEdit label="Workspace" defaultValue="Northwind"
+  messages={{ failed: "This name is taken." }}
+  onSave={async name => {
+    await new Promise(resolve => setTimeout(resolve, 500))
+    if (name.trim() === "Atlas") throw new Error()
+  }} />` }],
+  },
+  {
+    name: "code-block", title: "CodeBlock", registryPath: "components/code-block.tsx",
+    description: "Display source with a filename, line wrapping and a copy action.",
+    usage: `import { CodeBlock } from "@/components/code-block"
+
+<CodeBlock filename="setup.sh" language="bash" code="npx zunoui@beta add button" />`,
+    apiNote: "Plain text works without a highlighter. For syntax colors, pass rendered tokens from your server or build pipeline. The clipboard always receives the original code.",
+    properties: [
+      ["code", "string", "Required", "Original source to display and copy."],
+      ["filename", "string", "Required", "Visible caption."],
+      ["language", "string", "—", "Optional language label."],
+      ["highlighted", "ReactNode", "—", "Optional inline content rendered inside code."],
+      ["defaultWrap", "boolean", "false", "Wrap long lines initially."],
+      ["copyLabel / wrapLabel", "string", "Copy code / Wrap lines", "Accessible action names."],
+      ["className", "string", "—", "Additional classes for the figure."],
+    ],
+    states: [["Scrollable", "Long lines scroll within the code area."], ["Wrapped", "Long lines fit the available width."], ["Copied or failed", "The copy action reports the clipboard result."]],
+    accessibility: ["The scrollable code area accepts keyboard focus. Wrap lines exposes its pressed state.", "Keep highlighted text equivalent to code. Copy requires clipboard permission in a secure context."],
+    examples: [{ id: "code-block-wrap", title: "Wrap longer commands", description: "Show the whole command on small screens without changing what gets copied.",
+      code: '<CodeBlock filename="install.sh" defaultWrap code="npm install --save-dev --save-exact zunoui" />' }],
   },
   {
     name: "tag-input", title: "TagInput", registryPath: "components/tag-input.tsx",
