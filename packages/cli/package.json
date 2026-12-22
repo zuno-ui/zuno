@@ -1,6 +1,6 @@
 {
   "name": "zunoui",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "description": "Install and update editable Zuno UI React components built with TypeScript, Base UI and Tailwind CSS.",
   "license": "MIT",
   "homepage": "https://zunoui.dev",
