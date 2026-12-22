@@ -1,5 +1,16 @@
 # zunoui
 
+## 0.1.0-beta.1
+
+### Patch Changes
+
+- 49b768a: Pin the official component catalog by installing an exact version of zunoui. The CLI now ships the source for init, add, diff and update, including shared dependencies. Existing projects using the default Zuno URL pick up the bundled catalog automatically. Custom registry URLs still use the network. Run zunoui --version to check your CLI and catalog version.
+- 49b768a: Try the first 0.1 beta with `npx zunoui@beta`. Install FileUpload, InlineEdit and CodeBlock with `add file-upload`, `add inline-edit` and `add code-block`. FileUpload uses your own upload handler. CodeBlock accepts pre-rendered tokens without adding a client highlighter.
+  
+  Install the first two layouts with `add app-shell` and `add dashboard-overview`. Imports between compositions now follow `aliases.components`, independently of `aliases.ui`. The React Hook Form and Sonner guides are optional and add no dependencies to your app by default.
+  
+  When upgrading from alpha.7, keep your configuration and lockfile. Review each copied component with `diff` before applying `update`. Merge local edits manually.
+
 ## 0.1.0-alpha.7
 
 ### Patch Changes
