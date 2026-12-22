@@ -15,7 +15,7 @@ try {
   page.on("console", message => {
     if (message.type() === "error" && /hydrat|React error/i.test(message.text())) errors.push(message.text())
   })
-  for (const name of ["number-input", "tag-input", "combobox", "async-combobox", "autocomplete", "listbox", "meter", "context-menu", "preview-card", "toolbar", "menubar"]) {
+  for (const name of ["file-upload", "inline-edit", "code-block", "number-input", "tag-input", "combobox", "async-combobox", "autocomplete", "listbox", "meter", "context-menu", "preview-card", "toolbar", "menubar"]) {
     const record = components.find(item => item.name === name)
     assert.equal(record.status, "stable", name)
     const response = await page.goto("http://zuno.test/components/" + name + ".html")
@@ -58,6 +58,32 @@ try {
     }
     assert.deepEqual(errors, [], name)
     console.log(name, "SSR, hydration and reflow passed")
+  }
+
+  for (const guide of ["blocks", "integrations"]) {
+    await page.goto("http://zuno.test/docs/" + guide + ".html")
+    await page.addScriptTag({ content: axe.source })
+    for (const width of [360, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      for (const theme of ["light", "dark"]) {
+        const result = await page.evaluate(async mode => {
+          document.documentElement.className = mode
+          await document.fonts.ready
+          const { violations, incomplete } = await window.axe.run(document)
+          return { violations, incomplete, overflow: document.documentElement.scrollWidth > innerWidth }
+        }, theme)
+        assert.ok(!result.overflow, guide + " at " + width)
+        assert.deepEqual(axeFindings(result), [], guide + " at " + width + " " + theme)
+      }
+    }
+    for (const section of await page.locator("main article > section[id]").all()) {
+      await section.getByRole("tab", { name: "Code" }).click()
+      await section.locator("pre").filter({ hasText: "export function" }).waitFor()
+      await section.getByRole("tab", { name: "Install" }).click()
+      await section.locator("pre").filter({ hasText: "zunoui" }).waitFor()
+    }
+    assert.deepEqual(errors, [], guide)
+    console.log(guide, "examples, install commands and accessibility passed")
   }
 
   // The transparent dismiss layer must intercept clicks above real links.

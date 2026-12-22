@@ -19,7 +19,7 @@ test("registry declares the workspace Base UI version and all direct ZUNO import
       for (const [, helper] of source.matchAll(/from "\.\/(portal-focus|combobox-focus)"/g)) {
         assert.ok(item.files.some(f => f.path === "registry/ui/" + helper + ".ts"), item.name + " must ship " + helper)
       }
-      for (const [, name] of source.matchAll(/from "@\/components\/ui\/([^"]+)"/g)) {
+      for (const [, name] of source.matchAll(/from "@\/components\/(?:ui\/)?([^"]+)"/g)) {
         assert.ok(item.registryDependencies?.includes("@zuno/" + name), item.name + " requires " + name)
       }
     }

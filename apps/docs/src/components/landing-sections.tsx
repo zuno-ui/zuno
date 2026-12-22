@@ -23,7 +23,7 @@ const questions = [
   ["Can I use my own design system?", "Yes. Keep your existing theme during setup or use Create to choose colors, typography and corner radii. You can also edit individual components directly."],
   ["How does Zuno UI support accessibility?", "Interactive components use Base UI primitives for keyboard navigation and focus management. Each component guide explains what to check in your app, including labels and keyboard behavior."],
   ["Can I use Zuno UI in commercial projects?", <>Yes. The <a href={repo + "/blob/main/LICENSE"}>MIT license</a> allows commercial use and modification. Include the copyright and license notice when distributing copies or substantial portions of the software.</>],
-  ["What does alpha mean for my project?", <>APIs, components and configuration may change before version 1.0. Your local files stay in your project. You can <Link href="/docs#updates">review changes</Link> before applying updates.</>],
+  ["What does beta mean for my project?", <>APIs, components and configuration may change before version 1.0. Your local files stay in your project. You can <Link href="/docs#updates">review changes</Link> before applying updates.</>],
 ] as const
 
 const groups = [
@@ -110,8 +110,8 @@ export function LandingSections() {
         <Button className="landing-primary-button" size="lg" render={<Link href="/docs" />}>Get started {arrowRight}</Button>
         <div className="landing-install">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m3 5 7 7-7 7m10 0h9" /></svg>
-          <code>npx zunoui@latest init</code>
-          <CopyButton text="npx zunoui@latest init" label="Copy setup command" iconOnly />
+          <code>npx zunoui@beta init</code>
+          <CopyButton text="npx zunoui@beta init" label="Copy setup command" iconOnly />
         </div>
       </div>
     </section>

@@ -13,6 +13,8 @@ test("documented component counts match the published registry", async () => {
   const inventory = JSON.parse(await readFile("compatibility.json", "utf8"))
   const readme = await readFile("README.md", "utf8")
   const published = registry.items.filter(item => item.type === "registry:ui" || item.type === "registry:component")
+  assert.deepEqual(registry.items.filter(item => item.type === "registry:block").map(item => item.name).sort(),
+    inventory.blocks.map(item => item.name).sort())
   assert.deepEqual(inventory.published, {
     official: inventory.official.length,
     own: inventory.own.length,

@@ -11,10 +11,10 @@ type Item = { name: string; dependencies?: string[]; registryDependencies?: stri
 type Lock = { version: 1; files: Record<string, string> }
 type Mode = "add" | "diff" | "update"
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-  cwd: { type: "string" }, registry: { type: "string" }, css: { type: "string" }, pm: { type: "string" }, help: { type: "boolean", short: "h" }
+  cwd: { type: "string" }, registry: { type: "string" }, css: { type: "string" }, pm: { type: "string" }, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" }
 } })
 const root = resolve(values.cwd ?? process.cwd())
-const endpoint = values.registry ?? "https://zunoui.dev/r/{name}.json"
+const endpoint = "https://zunoui.dev/r/{name}.json"
 async function exists(path: string) { try { await lstat(path); return true } catch (e) { if ((e as NodeJS.ErrnoException).code === "ENOENT") return false; throw e } }
 async function json(path: string) { return JSON.parse(await readFile(path, "utf8")) }
 async function safe(path: string) {
@@ -40,16 +40,28 @@ async function manager() {
   if (found.size !== 1) throw new Error("Pass --pm npm|bun|pnpm|yarn: package manager missing or ambiguous")
   return [...found][0]
 }
-async function load(name: string, template: string, visiting = new Set<string>(), items = new Map<string, Item>()): Promise<Map<string, Item>> {
-  if (!/^[a-z][a-z0-9-]*$/.test(name)) throw new Error(`Invalid name: ${name}`)
-  if (visiting.has(name)) throw new Error(`Circular dependency: ${name}`)
-  if (items.has(name)) return items
+// Keep the public URL in components.json for other registry clients. Zuno resolves
+// that exact URL from the npm package, including every transitive dependency.
+let bundled: Item[] | undefined
+async function manifest(name: string, template: string): Promise<Item> {
+  if (template === endpoint) {
+    bundled ??= JSON.parse(await readFile(new URL("./registry.json", import.meta.url), "utf8")) as Item[]
+    const item = bundled.find(entry => entry.name === name)
+    if (!item) throw new Error(`Unknown component in this CLI version: ${name}`)
+    return item
+  }
   if (!template.includes("{name}")) throw new Error("The registry URL must contain {name}")
   const url = new URL(template.replace("{name}", name))
   if (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname))) throw new Error("The registry requires HTTPS (HTTP only on localhost)")
   const response = await fetch(url, { signal: AbortSignal.timeout(15000), redirect: "error" })
   if (!response.ok) throw new Error(`Registry ${response.status}: ${url}`)
-  const item = await response.json() as Item
+  return await response.json() as Item
+}
+async function load(name: string, template: string, visiting = new Set<string>(), items = new Map<string, Item>()): Promise<Map<string, Item>> {
+  if (!/^[a-z][a-z0-9-]*$/.test(name)) throw new Error(`Invalid name: ${name}`)
+  if (visiting.has(name)) throw new Error(`Circular dependency: ${name}`)
+  if (items.has(name)) return items
+  const item = await manifest(name, template)
   if (item.name !== name || !Array.isArray(item.files) || item.files.length === 0) throw new Error(`Invalid manifest: ${name}`)
   for (const file of item.files) if (typeof file.path !== "string" || typeof file.content !== "string" || !["registry:ui", "registry:component", "registry:lib", "registry:style"].includes(file.type)) throw new Error(`Invalid file: ${name}`)
   if (item.dependencies !== undefined && (!Array.isArray(item.dependencies) || item.dependencies.some(dep => typeof dep !== "string" || !/^(@[a-z0-9-]+\/)?[a-z0-9-]+@\^?\d+\.\d+\.\d+$/.test(dep)))) throw new Error(`Invalid npm dependency: ${name}`)
@@ -133,7 +145,10 @@ async function apply(items: Map<string, Item>, config: Config, extra = new Map<s
       const destination = await safe(target)
       // A consumer-owned utility stays untouched. A utility copied by ZUNO has a lock entry.
       if (file.type === "registry:lib" && await exists(destination) && (mode === "add" || !lock.files[key(destination)])) continue
-      const content = file.content.replaceAll("@/lib/utils", config.aliases.utils).replaceAll("@/components/ui/", config.aliases.ui + "/")
+      // Resolve once so a custom UI path under @/components is never rewritten twice.
+      const content = file.content.replace(/@\/lib\/utils|@\/components\/(ui\/)?/g, prefix =>
+        prefix === "@/lib/utils" ? config.aliases.utils :
+        (prefix === "@/components/ui/" ? config.aliases.ui : config.aliases.components) + "/")
       if (planned.has(target) && planned.get(target) !== content) throw new Error(`Conflicting files: ${target}`)
       planned.set(target, content)
       registryFiles.add(target)
@@ -205,7 +220,11 @@ async function apply(items: Map<string, Item>, config: Config, extra = new Map<s
   if (!changes.size && !missing.length && !lockChanged) console.log("No changes: already installed.")
 }
 async function main() {
-  if (values.help || !positionals.length) { console.log("zunoui init | add <name> | diff <name> | update <name> [--cwd path] [--registry URL/{name}.json] [--pm npm|bun|pnpm|yarn] [--css path]"); return }
+  if (values.version) {
+    console.log(JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8")).version)
+    return
+  }
+  if (values.help || !positionals.length) { console.log("zunoui init | add <name> | diff <name> | update <name> [--cwd path] [--registry URL/{name}.json] [--pm npm|bun|pnpm|yarn] [--css path] [--version]"); return }
   const [command, name] = positionals
   if (!["init", "add", "diff", "update"].includes(command) || (command === "init" ? positionals.length !== 1 : positionals.length !== 2)) throw new Error("Usage: zunoui init | zunoui add|diff|update <name>")
   const configFile = await safe("components.json")

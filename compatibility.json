@@ -1,17 +1,14 @@
 {
   "$comment": "Internal inventory of ZUNO component coverage. 'official' and 'own' list installable entries. 'pendingF2' tracks work required to close F2. Statuses: planned | preview | stable. 'kind' declares where each family comes from: base-ui | html-css | composition | integration. An integration wraps a third-party engine and must declare its own budget (kB gzip, incremental) and a budgetNote justifying it. A composition is measured without the ZUNO components it imports, which carry their own budgets.",
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "phase": "F2",
-  "published": { "official": 58, "own": 30, "total": 88 },
-  "pendingF2": {
-    "ownP1": [
-      { "id": "K-16", "name": "file-upload" },
-      { "id": "K-38", "name": "inline-edit" },
-      { "id": "K-41", "name": "code-block" }
-    ],
-    "integrations": ["react-hook-form", "sonner"],
-    "blocks": "Define and publish the first batch of installable P1 blocks."
-  },
+  "published": { "official": 58, "own": 33, "total": 91 },
+  "pendingF2": { "ownP1": [], "integrations": [], "blocks": [] },
+  "integrations": ["react-hook-form", "sonner"],
+  "blocks": [
+    { "id": "B-01", "name": "app-shell" },
+    { "id": "B-03", "name": "dashboard-overview" }
+  ],
   "legend": {
     "planned": "Committed for the current phase; not implemented yet.",
     "preview": "Implemented and installable; the full Definition of Done is still missing (docs, bundle measurement or a manual accessibility review).",
@@ -91,6 +88,7 @@
     { "id": "K-11", "name": "number-input", "kind": "base-ui", "status": "stable", "reviewed": "2026-12-20" },
     { "id": "K-14", "name": "tag-input", "kind": "html-css", "status": "stable", "reviewed": "2026-12-20" },
     { "id": "K-15", "name": "async-combobox", "kind": "composition", "status": "stable", "reviewed": "2026-12-20" },
+    { "id": "K-16", "name": "file-upload", "kind": "composition", "status": "stable", "reviewed": "2026-12-21" },
     { "id": "K-19", "name": "data-toolbar", "kind": "composition", "status": "stable", "reviewed": "2026-10-03" },
     { "id": "K-21", "name": "bulk-actions-bar", "kind": "composition", "status": "stable", "reviewed": "2026-10-03" },
     { "id": "K-22", "name": "description-list", "kind": "html-css", "status": "stable", "reviewed": "2026-09-29" },
@@ -105,8 +103,10 @@
     { "id": "K-35", "name": "status-badge", "kind": "composition", "status": "stable", "reviewed": "2026-09-09" },
     { "id": "K-36", "name": "copy-button", "kind": "composition", "status": "stable", "reviewed": "2026-09-09" },
     { "id": "K-37", "name": "save-indicator", "kind": "composition", "status": "stable", "reviewed": "2026-09-29" },
+    { "id": "K-38", "name": "inline-edit", "kind": "composition", "status": "stable", "reviewed": "2026-12-21" },
     { "id": "K-39", "name": "confirm-action", "kind": "composition", "status": "stable", "reviewed": "2026-09-29" },
     { "id": "K-40", "name": "connection-status", "kind": "composition", "status": "stable", "reviewed": "2026-09-29" },
+    { "id": "K-41", "name": "code-block", "kind": "composition", "status": "stable", "reviewed": "2026-12-21" },
     { "id": "K-49", "name": "icon", "kind": "html-css", "status": "stable", "reviewed": "2026-09-10" }
   ]
 }

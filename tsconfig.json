@@ -11,6 +11,7 @@
     "esModuleInterop": true,
     "paths": {
       "@/lib/*": ["./registry/lib/*"],
+      "@/components/*": ["./registry/components/*"],
       "@/components/ui/*": ["./registry/ui/*"]
     }
   },

@@ -7,7 +7,7 @@ import { createServer } from "node:http"
 import { execFile } from "node:child_process"
 import { promisify } from "node:util"
 const exec = promisify(execFile)
-const controls = ["number-input", "tag-input", "async-combobox", "listbox", "autocomplete", "meter", "preview-card", "context-menu", "toolbar", "menubar"]
+const controls = ["file-upload", "inline-edit", "code-block", "app-shell", "dashboard-overview", "number-input", "tag-input", "async-combobox", "listbox", "autocomplete", "meter", "preview-card", "context-menu", "toolbar", "menubar"]
 
 test("packed CLI: framework/manager matrix, repeatability and rejected writes", { timeout: 720000 }, async t => {
   await exec("node", ["scripts/build-registry.mjs"])
@@ -44,6 +44,73 @@ test("packed CLI: framework/manager matrix, repeatability and rejected writes", 
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve))
   t.after(() => { server.closeAllConnections(); server.close() })
   const registry = `http://127.0.0.1:${server.address().port}/r/{name}.json`
+  await t.test("the packed catalog matches the site and upgrades an alpha.7 project offline", async () => {
+    const read = path => readFile(join(cwd, path), "utf8")
+    const write = (path, content) => writeFile(join(cwd, path), content)
+    const catalog = JSON.parse(await readFile(join(dirname(cli), "registry.json"), "utf8"))
+    const index = JSON.parse(await readFile("registry.json", "utf8"))
+    assert.deepEqual(catalog.map(item => item.name), index.items.map(item => item.name))
+    for (const entry of catalog) {
+      assert.deepEqual(entry, JSON.parse(await readFile(`apps/docs/public/r/${entry.name}.json`, "utf8")))
+    }
+    const version = JSON.parse(await readFile("packages/cli/package.json", "utf8")).version
+    assert.equal((await exec("node", [cli, "--version"])).stdout.trim(), version)
+
+    const cwd = join(temp, "migration")
+    await mkdir(join(cwd, "src/lib"), { recursive: true })
+    await write("package.json", JSON.stringify({ name: "zuno-migration", private: true, dependencies: {
+      react: "19.2.8", vite: "8.2.2", tailwindcss: "4.3.3", "@base-ui/react": "1.10.0", clsx: "2.1.1", "tailwind-merge": "3.3.1",
+    } }))
+    await write("tsconfig.json", '{"compilerOptions":{"paths":{"@/*":["./src/*"]}}}')
+    await write("components.json", JSON.stringify({ aliases: { ui: "@/components/kit", utils: "@/lib/custom" },
+      registries: { "@other": "https://example.com/{name}.json" }, custom: { keep: true } }))
+    await write("src/index.css", '@import "tailwindcss";\n:root { --primary: #123456; }\n')
+    await write("src/lib/custom.ts", 'export { clsx as cn } from "clsx"\n')
+
+    // Run the published executable. Replay the old live endpoint locally, with
+    // one changed upstream file so the migration exercises a real write.
+    const alphaDir = join(temp, "alpha")
+    await exec("npm", ["install", "--prefix", alphaDir, "--ignore-scripts", "zunoui@0.1.0-alpha.7"])
+    const alpha = join(alphaDir, "node_modules/zunoui/dist/index.js")
+    const shim = join(temp, "registry.mjs")
+    await writeFile(shim, `const request = fetch
+globalThis.fetch = (url, options) => request(String(url).replace("https://zunoui.dev", "${new URL(registry).origin}"), options)`)
+    const invoke = (bin, ...args) => exec("node", ["--import", shim, bin, ...args, "--cwd", cwd, "--pm", "npm"])
+    const old = structuredClone(catalog.find(entry => entry.name === "button"))
+    old.files[0].content += "// prior registry revision\n"
+    overrides.set("button", old)
+    try {
+      await invoke(alpha, "init")
+      await invoke(alpha, "add", "button")
+      await invoke(alpha, "add", "input")
+    } finally {
+      overrides.delete("button")
+    }
+    await writeFile(shim, 'globalThis.fetch = () => { throw new Error("Unexpected network access") }')
+    const button = "src/components/kit/button.tsx"
+    const input = "src/components/kit/input.tsx"
+    await write(input, await read(input) + "// local input\n")
+    const preserved = ["src/index.css", "src/zuno-tokens.css", "src/lib/custom.ts", "components.json", "package.json", input]
+    const snapshot = () => Promise.all(preserved.map(read))
+    const before = await snapshot()
+    const lock = await read("zuno.lock.json")
+    await invoke(cli, "init")
+    assert.match((await invoke(cli, "diff", "input")).stdout, /local edits:/)
+    await assert.rejects(invoke(cli, "update", "input"), /Locally modified/)
+    assert.match((await invoke(cli, "diff", "button")).stdout, /-\/\/ prior registry revision/)
+    assert.equal(await read("zuno.lock.json"), lock)
+    await invoke(cli, "update", "button")
+    assert.doesNotMatch(await read(button), /prior registry revision/)
+    assert.notEqual(await read("zuno.lock.json"), lock)
+    assert.match((await invoke(cli, "diff", "button")).stdout, /No updates available/)
+    await invoke(cli, "add", "dashboard-overview")
+    assert.match(await read("src/components/dashboard-overview.tsx"), /@\/components\/kit\/empty/)
+    assert.match((await invoke(cli, "diff", "dashboard-overview")).stdout, /No updates available/)
+    await invoke(cli, "add", "status-badge")
+    assert.match(await read("src/components/kit/badge.tsx"), /function Badge/)
+    await assert.rejects(invoke(cli, "add", "missing"), /Unknown component/)
+    assert.deepEqual(await snapshot(), before)
+  })
   for (const framework of ["react-vite", "next-app"]) {
     for (const pm of ["npm", "bun"]) {
       await t.test(`${framework}: ${pm} clean/existing installs and production builds`, { timeout: 120000 }, async () => {
@@ -124,19 +191,23 @@ export default function Demo() {
           installed.dependencies.clsx = "^2.1.1"
           await writeFile(join(cwd, "package.json"), JSON.stringify(installed))
           const packageBefore = await readFile(join(cwd, "package.json"), "utf8")
-          await writeFile(join(cwd, "src/components/ui/button.tsx"), "// consumer button\n")
+          // Existing compositions still import the original button after we change aliases.
+          const customButton = "// consumer button\n" + await readFile(join(cwd, "src/components/ui/button.tsx"), "utf8")
+          await writeFile(join(cwd, "src/components/ui/button.tsx"), customButton)
           await invoke("init", "--registry", registry)
           await invoke("add", "button")
           await invoke("add", "field")
           await invoke("add", "input")
           await invoke("add", "textarea")
           for (const control of controls) await invoke("add", control)
+          assert.match(await readFile(join(cwd, "src/components/kit/code-block.tsx"), "utf8"), /@\/components\/kit\/copy-button/)
+          assert.match(await readFile(join(cwd, "src/components/kit/dashboard-overview.tsx"), "utf8"), /@\/components\/kit\/stat-card/)
           assert.match(await readFile(join(cwd, "src/components/kit/async-combobox.tsx"), "utf8"), /@\/components\/zuno\/combobox/)
           assert.match(await readFile(join(cwd, "src/components/kit/tag-input.tsx"), "utf8"), /@\/lib\/custom/)
           const adopted = JSON.parse(await readFile(join(cwd, "components.json"), "utf8"))
           assert.deepEqual(adopted, { ...prior, registries: { ...prior.registries, "@zuno": registry } })
           assert.equal(await readFile(join(cwd, "src/lib/custom.ts"), "utf8"), customUtils)
-          assert.equal(await readFile(join(cwd, "src/components/ui/button.tsx"), "utf8"), "// consumer button\n")
+          assert.equal(await readFile(join(cwd, "src/components/ui/button.tsx"), "utf8"), customButton)
           assert.equal(await readFile(join(cwd, "package.json"), "utf8"), packageBefore)
           const adoptedCss = await readFile(join(cwd, cssFile), "utf8")
           // This project already imports the preset, so the --zuno-* roles arrive through it and the
@@ -179,7 +250,7 @@ export default function Demo() {
     const invoke = (...args) => exec("node", [cli, ...args, "--cwd", cwd, "--pm", "npm"], { timeout: 60000, maxBuffer: 4 * 1024 * 1024 })
     await invoke("init", "--registry", registry)
     const compat = JSON.parse(await readFile("compatibility.json", "utf8"))
-    for (const { name } of [...compat.official, ...compat.own]) {
+    for (const { name } of [...compat.official, ...compat.own, ...compat.blocks]) {
       await invoke("add", name)
       assert.ok(requested.includes(`/r/${name}.json`), `${name}: the CLI never requested its manifest`)
     }

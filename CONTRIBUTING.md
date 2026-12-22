@@ -1,6 +1,6 @@
 # Contributing to Zuno UI
 
-Zuno UI is an alpha React component library. Focused bug reports, fixes, documentation improvements and component proposals with a concrete use case are welcome. Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [security policy](SECURITY.md), not a public issue.
+Zuno UI is a React component library preparing for 0.1.0. Focused bug reports, fixes, documentation improvements and component proposals with a concrete use case are welcome. Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [security policy](SECURITY.md), not a public issue.
 
 ## Before starting
 
@@ -10,7 +10,7 @@ Prefer Base UI primitives and native platform features over another abstraction 
 
 ## Local setup
 
-Use Node 22 or later and Bun `1.3.2`. The monorepo uses Bun for its own dependencies; do not mix package managers inside the workspace.
+Use Node 24 (the CI version) and Bun `1.3.2`. The monorepo uses Bun for its own dependencies; do not mix package managers inside the workspace.
 
 ```sh
 git clone https://github.com/zuno-ui/zuno.git
@@ -26,7 +26,8 @@ Open `http://localhost:3000/components`. The site also serves the registry at `h
 |---|---|
 | `bun run build` | Typecheck, compile the CLI and generate the registry JSON in `apps/docs/public/r/`. |
 | `bun run build:docs` | Static export of the website to `apps/docs/out/`. |
-| `bun run test` | The full test suite (see below). |
+| `bun run test` | Check package installation, migration, releases and component behavior. |
+| `bun run test:critical` | Exercise isolated flows on the static export in Chromium, Firefox and WebKit. |
 | `bun run test:catalog` | Run axe on the compiled component pages in Chromium. |
 | `bun run measure:bundle` | Incremental JS/CSS cost of each component. |
 | `bun run registry:serve` | Serve the generated registry on port 4310 without the website. |
@@ -56,9 +57,9 @@ Repeat with `--cwd fixtures/next-app` and run `bun run dev:fixture:next`. The Vi
 
 `bun run test` builds the registry, packs the CLI once and serves the registry locally. It then creates four independent consumers (React + Vite and Next.js, each with npm and Bun) and runs `init`, `add`, idempotent re-runs and a production build in each. It checks `diff` and guarded `update` with local edits and older installations, installs every published entry, checks bundle budgets, theme token parity and contrast, and rejects missing components, cycles, unsafe paths and overwrites of edited files.
 
-Run `bunx playwright install chromium` once before the first test run. The suite needs Node 22+, Bun, network access to the npm registry and permission to start a local server. The Button browser test runs in isolated React 18 and 19 apps to check tooltip hover, popover placement, keyboard dismissal and link refs. Run it alone with `node --test tests/button-browser.test.mjs`. Keep manual keyboard, screen reader and hydration checks for UI changes.
+Run `bunx playwright install chromium firefox webkit` once before the first test run. The suite needs Node 24, Bun, network access to the npm registry and permission to start a local server. The Button browser test runs in isolated React 18 and 19 apps to check tooltip hover, popover placement, keyboard dismissal and link refs. Run it alone with `node --test tests/button-browser.test.mjs`. Keep manual keyboard, screen reader and hydration checks for UI changes.
 
-For browser checks, run `bunx playwright install chromium --only-shell`, then `bun run test:browser`, `bun run build:docs` and `bun run test:catalog`. The catalog test serves the static export inside Playwright, scans the whole document in both themes at 360 and 1440 pixels, and exercises interactive previews. Add a scenario in `tests/browser/catalog.mjs` when a component hides important content until interaction.
+For browser checks, run `bun run test:browser`, `bun run build:docs`, `bun run test:critical`, `node tests/browser/docs.mjs` and `bun run test:catalog`. The catalog test serves the static export inside Playwright, scans the whole document in both themes at 360 and 1440 pixels, and exercises interactive previews. Add a scenario in `tests/browser/catalog.mjs` when a component hides important content until interaction.
 
 CI requires zero axe violations and zero incomplete results in the control, documentation and catalog checks. A failed interaction also fails CI. The same checks run on pull requests and before deployment. Run `node tests/browser/docs.mjs` after building the documentation to reproduce the extra interaction checks.
 
@@ -87,11 +88,11 @@ Use a Conventional Commit title, for example `fix(dialog): return focus to the t
 
 ## Releases
 
-The website and registry deploy on every push to `main`. The CLI is released with [Changesets](https://github.com/changesets/changesets):
+The website and registry deploy from `main`. The `0.1.0-beta.0` preparation commit keeps the alpha site live until the first beta version PR merges. The CLI uses [Changesets](https://github.com/changesets/changesets).
 
-- For a change to `packages/cli`, run `bun run changeset`, pick the SemVer impact and commit the generated file with your PR. Changes to `registry/` or the docs deploy with the website and do not need a changeset.
+- For changes to the CLI or the bundled catalog (`registry/`, `registry.json` or its generator), run `bun run changeset` and select `zunoui`. Include the changeset in the PR so the next npm package includes the change. Site-only changes deploy separately. Follow the [compatibility policy](docs/compatibility.md).
 - Automation opens a "chore: release zunoui" PR with the version bump and changelog. Merging it publishes to npm from GitHub Actions with Trusted Publishing, only after the registry deploy succeeds; it then tags the commit and creates a GitHub Release with that version's changelog notes.
-- The repository is in `alpha` pre-release mode (`.changeset/pre.json`), so versions are numbered `0.1.0-alpha.N`; during the alpha they publish under the `latest` dist-tag. The release PR removes applied changesets; the history lives in the CHANGELOG, Git tags and GitHub Releases. See the [Changesets guide](.changeset/README.md) for details.
+- The repository is in `beta` prerelease mode (`.changeset/pre.json`). Versions numbered `0.1.0-beta.N` use the opt-in `beta` tag on npm. The release PR removes applied changesets; the history lives in the CHANGELOG, Git tags and GitHub Releases. See the [Changesets guide](.changeset/README.md) for details.
 - The public URL lives in `registry.json` (`homepage`) and in the CLI's default endpoint; `tests/site.test.mjs` keeps them in sync.
 
 Do not change package versions or publish as part of an unrelated PR. Contributions are licensed under the repository's [MIT license](LICENSE).

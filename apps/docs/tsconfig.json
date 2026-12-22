@@ -28,6 +28,7 @@
       "@/components/ui/*": [
         "../../registry/ui/*"
       ],
+      "@/components/*": ["./src/components/*", "../../registry/components/*"],
       "@/kit/*": [
         "../../registry/components/*"
       ],

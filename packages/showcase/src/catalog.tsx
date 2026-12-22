@@ -22,6 +22,9 @@ type DemoFilter = ComponentType<{ children: ReactNode; autoHighlight?: boolean }
 
 export type DemoComponents = {
   NumberInput: ComponentType<{ min?: number; max?: number; defaultValue?: number; "aria-label": string }>
+  FileUpload: ComponentType<{ label: string; upload: (file: File, signal: AbortSignal) => Promise<void>; accept?: string; maxBytes?: number }>
+  InlineEdit: ComponentType<{ label: string; defaultValue: string; validate?: (value: string) => string | undefined; onSave?: (value: string) => Promise<void>; messages?: { failed: string }; className?: string }>
+  CodeBlock: ComponentType<{ filename: string; code: string; language?: string; defaultWrap?: boolean }>
   TagInput: ComponentType<{ label: string; placeholder?: string; maxTags?: number; defaultValue?: string[] }>
   AsyncCombobox: ComponentType<{ label: string; placeholder?: string; loadOptions: typeof loadCities }>
   Listbox: ComponentType<{ children: ReactNode; defaultValue: string[]; multiple: true }>
@@ -1332,6 +1335,23 @@ const renderNumberInput: Render = ({ NumberInput }) => (
   </div>
 )
 
+async function simulateUpload() {
+  await new Promise(resolve => setTimeout(resolve, 900))
+}
+
+function RetryUpload({ ui: { FileUpload } }: { ui: DemoComponents }) {
+  const attempted = useRef(new WeakSet<File>())
+  async function upload(file: File, signal: AbortSignal) {
+    await simulateUpload()
+    if (signal.aborted) return
+    if (!attempted.current.has(file)) {
+      attempted.current.add(file)
+      throw new Error("Offline")
+    }
+  }
+  return <FileUpload label="Choose PDFs" accept=".pdf" maxBytes={2000000} upload={upload} />
+}
+
 const renderTagInput: Render = ({ TagInput }) => (
   <div className="grid w-full max-w-xs grid-cols-1 gap-2">
     <span className="text-sm font-medium">Project tags</span>
@@ -1749,6 +1769,32 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     preview: renderNumberInput,
     examples: { "number-input-basic": renderNumberInput },
   },
+  "file-upload": {
+    preview: ({ FileUpload }) => (
+      <div className="mx-auto grid w-full max-w-md gap-3">
+        <FileUpload label="Choose files" upload={simulateUpload} />
+        <p className="text-sm text-muted-foreground">Simulated uploads. Files stay on this device.</p>
+      </div>
+    ),
+    examples: { "file-upload-retry": ui => <RetryUpload ui={ui} /> },
+  },
+  "inline-edit": {
+    preview: ({ InlineEdit }) => <InlineEdit className="mx-auto w-full max-w-sm" label="Project name" defaultValue="Atlas" validate={name => name.trim() ? undefined : "Enter a project name."} />,
+    examples: {
+      "inline-edit-save": ({ InlineEdit }) => (
+        <InlineEdit className="w-full max-w-sm" label="Workspace" defaultValue="Northwind"
+          messages={{ failed: "This name is taken." }}
+          onSave={async name => {
+            await new Promise(resolve => setTimeout(resolve, 500))
+            if (name.trim() === "Atlas") throw new Error()
+          }} />
+      ),
+    },
+  },
+  "code-block": {
+    preview: ({ CodeBlock }) => <CodeBlock filename="actions.tsx" language="tsx" code={'import { Button } from "@/components/ui/button"\n\n<Button type="submit">Save changes</Button>'} />,
+    examples: { "code-block-wrap": ({ CodeBlock }) => <CodeBlock filename="install.sh" defaultWrap code="npm install --save-dev --save-exact zunoui" /> },
+  },
   "tag-input": {
     preview: renderTagInput,
     examples: { "tag-input-basic": renderTagInput },
@@ -1798,9 +1844,9 @@ const renderers: Record<string, { preview: Render; examples: Record<string, Rend
     },
   },
   "copy-button": {
-    preview: ({ CopyButton }) => <CopyButton value="npx zunoui@latest init">Copy command</CopyButton>,
+    preview: ({ CopyButton }) => <CopyButton value="npx zunoui@beta init">Copy command</CopyButton>,
     examples: {
-      "copy-button-basic": ({ CopyButton }) => <CopyButton value="npx zunoui@latest init">Copy command</CopyButton>,
+      "copy-button-basic": ({ CopyButton }) => <CopyButton value="npx zunoui@beta init">Copy command</CopyButton>,
     },
   },
   "description-list": {

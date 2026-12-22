@@ -38,6 +38,9 @@ import { PageHeader, PageHeaderContent, PageHeaderHeading, PageHeaderDescription
 import { FormSection, FormSectionHeader, FormSectionTitle, FormSectionDescription, FormSectionContent } from "@/kit/form-section"
 import { StatusBadge } from "@/kit/status-badge"
 import { NumberInput } from "@/kit/number-input"
+import { FileUpload } from "@/kit/file-upload"
+import { InlineEdit } from "@/kit/inline-edit"
+import { CodeBlock as KitCodeBlock } from "@/kit/code-block"
 import { TagInput } from "@/kit/tag-input"
 import { AsyncCombobox } from "@/kit/async-combobox"
 import { Listbox, ListboxLabel, ListboxList, ListboxItem } from "@/components/ui/listbox"
@@ -98,6 +101,7 @@ import { ConnectionStatus } from "@/kit/connection-status"
 
 const ui = {
   NumberInput,
+  FileUpload, InlineEdit, CodeBlock: KitCodeBlock,
   TagInput,
   AsyncCombobox,
   Listbox, ListboxLabel, ListboxList, ListboxItem,
@@ -119,10 +123,10 @@ function ComponentDetail({ component, source, deps, review }: { component: strin
   const hasStates = Boolean(details.states && details.states.length)
   const [packageManager, setPackageManager] = useState("npm")
   const installCommands: Record<string, string> = {
-    bun: "bunx zunoui@latest add " + component,
-    npm: "npx zunoui@latest add " + component,
-    pnpm: "pnpm dlx zunoui@latest add " + component,
-    yarn: "yarn dlx zunoui@latest add " + component,
+    bun: "bunx zunoui@beta add " + component,
+    npm: "npx zunoui@beta add " + component,
+    pnpm: "pnpm dlx zunoui@beta add " + component,
+    yarn: "yarn dlx zunoui@beta add " + component,
   }
 
   const articleRef = useRef<HTMLElement>(null)
@@ -221,7 +225,7 @@ export function Gallery({ component, source = "", deps = { npm: [], zuno: [] }, 
   const [query, setQuery] = useState("")
   const searchRef = useRef<HTMLInputElement>(null)
   if (component) return <ComponentDetail key={component} component={component} source={source} deps={deps} review={review} />
-  const command = "npx zunoui@latest init"
+  const command = "npx zunoui@beta init"
   const needle = query.trim().toLowerCase()
   const groups = groupCatalog(catalog.filter(entry => !needle || (entry.name + " " + entry.title + " " + entry.description).toLowerCase().includes(needle)))
   return <>

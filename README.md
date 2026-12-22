@@ -27,11 +27,13 @@
 
 ## Quick start
 
+The examples target the opt-in npm `beta` channel for 0.1.0. Use `@latest` for the current alpha until `@beta` is published. The stable 0.1.0 release will take over `latest`.
+
 Start in a Next.js or Vite project with React, TypeScript, Tailwind CSS v4 and **Node.js 22+**. Map `@/*` to `./src/*` or `./*` in `tsconfig.json`.
 
 ```sh
-npx zunoui@latest init
-npx zunoui@latest add button
+npx zunoui@beta init
+npx zunoui@beta add button
 ```
 
 Import the local file and use it in your app.
@@ -48,13 +50,14 @@ Open `components/ui/button.tsx` under your configured alias to make your first e
 
 ## Explore the library
 
-- 88 components: 58 UI primitives and controls, plus 30 components for common flows like [switching workspaces](https://zunoui.dev/components/workspace-switcher) and [confirming actions](https://zunoui.dev/components/confirm-action).
+- 91 components: 58 UI primitives and controls, plus 33 components for common flows like [switching workspaces](https://zunoui.dev/components/workspace-switcher) and [confirming actions](https://zunoui.dev/components/confirm-action).
+- Two [installable blocks](https://zunoui.dev/docs/blocks) compose the app shell and dashboard. [Optional integrations](https://zunoui.dev/docs/integrations) cover React Hook Form and Sonner.
 - Each [component page](https://zunoui.dev/components) includes live examples, source code, API details and accessibility notes. Dependencies vary by component. [Calendar](https://zunoui.dev/components/calendar), for example, uses `react-day-picker`.
-- The [CLI](packages/cli/README.md) reads from a shadcn-style registry at `https://zunoui.dev/r/{name}.json`. Inspect the [Button entry](https://zunoui.dev/r/button.json) to see what gets installed.
+- The [CLI](packages/cli/README.md) bundles the official catalog in releases after `0.1.0-alpha.7`. The [live Button entry](https://zunoui.dev/r/button.json) reflects the latest website deploy. [Pin your catalog and migrate from alpha](docs/compatibility.md).
 
 ## Upgrading from Base UI 1.8
 
-The current registry requires `@base-ui/react` 1.10.0 or a compatible later 1.x release for Base UI components. Update the dependency in your app before updating copied files. Run `npx zunoui@latest diff password-input` to review the changes to both PasswordInput and Input. Keep the shared `inputStyles` export when merging local styles.
+The current registry requires `@base-ui/react` 1.10.0 or a compatible later 1.x release for Base UI components. Update the dependency in your app before updating copied files. Run `npx zunoui@beta diff password-input` to review the changes to both PasswordInput and Input. Keep the shared `inputStyles` export when merging local styles.
 
 Listbox, the PasswordInput primitive and optional filtering in Select and DropdownMenu use Base UI preview APIs. The ZUNO wrappers have their own stability status in [the inventory](compatibility.json). See the [December control review](docs/reviews/2026-12-20-controls.md) for supported behavior, bundle costs and accessibility checks.
 
@@ -76,13 +79,13 @@ Pick a palette, font and corner radius in the [theme builder](https://zunoui.dev
 Commit `zuno.lock.json` alongside your components. Compare your copy with the registry before updating.
 
 ```sh
-npx zunoui@latest diff button
-npx zunoui@latest update button
+npx zunoui@beta diff button
+npx zunoui@beta update button
 ```
 
 The CLI checks the recorded file fingerprints and stops if you edited a component locally. [Learn how to merge changes](packages/cli/README.md#troubleshooting).
 
-**Alpha** · APIs, components and configuration may change before 1.0. [Roadmap](ROADMAP.md) · [CLI changelog](packages/cli/CHANGELOG.md)
+**Beta preparation** · APIs, components and configuration may change before 1.0. [Roadmap](ROADMAP.md) · [CLI changelog](packages/cli/CHANGELOG.md)
 
 ## Community
 

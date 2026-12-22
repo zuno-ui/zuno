@@ -13,7 +13,7 @@ const exampleCount = catalog.reduce((total, entry) => total + entry.examples.len
 const groups = groupCatalog(catalog)
 // The docs section navigates its own page sections (anchors), not the component catalog. To reach
 // components from here, the top-nav "Components" link is the entry point.
-const docsLinks = [{ href: "/docs", label: "Getting started" }, { href: "/docs#requirements", label: "Requirements" }, { href: "/docs#install", label: "Install" }, { href: "/docs#use", label: "Use your code" }, { href: "/docs#existing", label: "Existing projects" }, { href: "/docs#status", label: "Alpha status" }]
+const docsLinks = [{ href: "/docs", label: "Getting started" }, { href: "/docs#requirements", label: "Requirements" }, { href: "/docs#install", label: "Install" }, { href: "/docs#use", label: "Use your code" }, { href: "/docs#existing", label: "Existing projects" }, { href: "/docs#updates", label: "Review updates" }, { href: "/docs#status", label: "Beta status" }, { href: "/docs/blocks", label: "Blocks" }, { href: "/docs/integrations", label: "Integrations" }]
 function LandingMenu() {
   const [mobile, setMobile] = useState(true)
   // Unmount the portalled menu when the desktop navigation takes over.
@@ -50,7 +50,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   // highlights on its own. Track the section in view and mark its link current instead.
   const [activeDoc, setActiveDoc] = useState("/docs")
   useEffect(() => {
-    if (!isDocs) return
+    if (!isDocs || path !== "/docs") return
     const sections = Array.from(document.querySelectorAll<HTMLElement>(".docs-guide h2[id]"))
     if (!sections.length) return
     let frame = 0
@@ -72,7 +72,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule) }
   }, [isDocs, path])
   const nav = isDocs
-    ? <><div className="docs-nav-label">DOCUMENTATION</div><nav aria-label="Documentation">{docsLinks.map(link => <Link key={link.href} href={link.href} aria-current={activeDoc === link.href ? "page" : undefined}>{link.label}</Link>)}</nav>
+    ? <><div className="docs-nav-label">DOCUMENTATION</div><nav aria-label="Documentation">{docsLinks.map(link => <Link key={link.href} href={link.href} aria-current={(path === "/docs" ? activeDoc : path) === link.href ? "page" : undefined}>{link.label}</Link>)}</nav>
       <div className="docs-nav-label docs-nav-spaced">RESOURCES</div><nav aria-label="Resources"><a href="https://github.com/zuno-ui/zuno" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a><a href="https://base-ui.com/react/overview/quick-start" target="_blank" rel="noreferrer">Base UI <span aria-hidden="true">↗</span></a></nav></>
     : <><div className="docs-nav-label">EXPLORE</div><nav aria-label="Catalog"><Link href="/components" aria-current={path === "/components" ? "page" : undefined}><span>All components</span><span>{catalog.length}</span></Link></nav>
       {groups.map(group => <Fragment key={group.label}><div className="docs-nav-label docs-nav-group">{group.label}</div><nav aria-label={group.label}>{group.entries.map(entry => { const href = "/components/" + entry.name; return <Link key={href} href={href} aria-current={path === href ? "page" : undefined}><span>{entry.title}</span><span>{entry.examples.length}</span></Link> })}</nav></Fragment>)}
